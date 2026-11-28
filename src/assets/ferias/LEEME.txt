@@ -1,0 +1,16 @@
+Flyers de las ferias tradicionales.
+
+Cada feria tiene su carpeta, con el MISMO nombre que su archivo en src/content/ferias/ (sin .md):
+  src/assets/ferias/2026-12-escuchapa/
+
+Pon ahí los flyers (jpg, png o webp). Aparecen solos en la página de la feria, ordenados por nombre:
+  1-jaripeo-27-dic.jpg
+  2-baile-28-dic.jpg
+  3-programa-completo.jpg
+
+El nombre del archivo se usa como descripción de la imagen, así que ponle un nombre claro.
+
+Mientras faltan flyers, la página muestra espacios de "Flyer próximamente".
+Cuántos espacios se reservan lo decides en el archivo de la feria con:
+  flyersEsperados: 4
+Cuando ya estén todos, esos espacios desaparecen solos.

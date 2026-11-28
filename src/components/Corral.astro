@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import Icono from './Icono.astro';
+import { SITIO } from '../config';
+import toroBlanco from '../assets/fotos/toro-blanco.jpg';
+import toroEstrella from '../assets/fotos/toro-estrella-nocturna.jpg';
+import toroPinto from '../assets/fotos/toro-pinto.jpg';
+
+const fotos = [
+  { src: toroBlanco, alt: 'Toro blanco de cuernos largos en el corral, con su bozal de reata' },
+  { src: toroEstrella, alt: 'Toro negro "Estrella Nocturna" asomado entre los tubos del corral' },
+  { src: toroPinto, alt: 'Toro blanco pinto con arete rojo en el corral' },
+];
+---
+<section class="border-t-[length:var(--trazo)] border-ceniza/15" aria-labelledby="titulo-corral">
+  <div class="mx-auto max-w-[84rem] px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <h2 id="titulo-corral" data-revela="titulo" class="text-[clamp(3.5rem,9vw,6rem)] font-black uppercase">Antes de salir <span class="text-rojo">al ruedo</span></h2>
+        <p data-revela class="mt-4 max-w-[46ch] text-humo">Así esperan su salida los toros, antes de brindar espectáculo en cada jaripeo.</p>
+      </div>
+      <a href={SITIO.facebook} target="_blank" rel="noopener" data-medir="Facebook: ver más fotos" class="btn btn-linea w-fit lg:shrink-0">
+        <Icono nombre="facebook" class="size-5" />
+        Ver más fotos
+      </a>
+    </div>
+
+    <ul class="-mx-4 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0">
+      {fotos.map((f, i) => (
+        <li data-revela class="foto w-[78%] shrink-0 snap-center sm:w-auto">
+          <div class="overflow-hidden border-[length:var(--trazo)] border-ceniza bg-cuero">
+            <Image
+              src={f.src}
+              alt={f.alt}
+              widths={[360, 560, 840]}
+              sizes="(min-width: 640px) 33vw, 78vw"
+              class="aspect-[3/4] w-full object-cover"
+              loading="lazy"
+            />
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .foto img {
+    filter: saturate(0.85) brightness(0.92);
+    transition:
+      transform 0.7s var(--ease-hierro),
+      filter 0.5s var(--ease-hierro);
+  }
+  .foto:hover img {
+    transform: scale(1.04);
+    filter: saturate(1.05) brightness(1);
+  }
+  .foto > div {
+    transition: border-color 0.4s var(--ease-hierro);
+  }
+  .foto:hover > div {
+    border-color: var(--color-naranja);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .foto:hover img { transform: none; }
+  }
+</style>

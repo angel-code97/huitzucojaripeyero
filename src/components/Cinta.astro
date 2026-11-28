@@ -1,0 +1,40 @@
+---
+import Fierro from './Fierro.astro';
+import type { Proximo } from '../lib/fechas';
+
+interface Props {
+  items: Proximo[];
+}
+const items = Astro.props.items.slice(0, 8);
+// Se repite hasta llenar la cinta y luego se duplica para el desplazamiento continuo.
+const relleno = items.length ? Array.from({ length: Math.ceil(6 / items.length) }, () => items).flat() : [];
+---
+{relleno.length > 0 && (
+  <div class="cinta overflow-hidden border-y-[length:var(--trazo)] border-negro bg-rojo text-negro" aria-hidden="true">
+    <div class="cinta-pista flex w-max">
+      {[0, 1].map(() => (
+        <ul class="flex shrink-0 items-center">
+          {relleno.map((e) => (
+            <li class="flex items-center gap-5 px-5 py-3 font-display text-[1.9rem] font-black uppercase leading-none tracking-wide" data-fin={e.fin}>
+              <span>{e.fecha}</span>
+              <span class="text-ceniza">{e.detalle}</span>
+              <Fierro class="h-7 w-6 text-negro" />
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+)}
+
+<style>
+  .cinta-pista {
+    animation: cinta 60s linear infinite;
+  }
+  .cinta:hover .cinta-pista {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cinta-pista { animation: none; }
+  }
+</style>

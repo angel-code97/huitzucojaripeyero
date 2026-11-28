@@ -1,0 +1,20 @@
+# Generados al construir / instalar
+/dist/
+/.astro/
+node_modules/
+
+# Herramienta de diseño: solo archivos de trabajo locales
+/.impeccable/
+
+# Originales que el sitio no usa (todo lo necesario ya está en src/assets)
+/fotos/
+/flyer/
+/flyers/
+/referencias/
+/logo/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
+.env

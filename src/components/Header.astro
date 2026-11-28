@@ -1,0 +1,95 @@
+---
+import Fierro from './Fierro.astro';
+import Icono from './Icono.astro';
+import { SITIO } from '../config';
+
+const enlaces = [
+  { href: '/#jaripeos', texto: 'Próximos jaripeos' },
+  { href: '/#ferias', texto: 'Ferias' },
+  // { href: '/#flyers', texto: 'Diseño de flyers' }, // oculto junto con la sección de flyers
+  { href: '/#anuncia', texto: 'Anuncia tu evento' },
+];
+---
+<header class="barra sticky top-0 z-40 border-b-[length:var(--trazo)] border-ceniza/15 bg-negro" data-barra>
+  <div class="mx-auto flex max-w-[84rem] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10">
+    <a href="/" class="group flex items-center gap-3" aria-label={`${SITIO.nombre}, inicio`}>
+      <Fierro class="fierro-dibujar size-11 text-rojo transition-colors duration-300 group-hover:text-naranja" />
+      <span class="font-display text-[1.35rem] font-black uppercase leading-[0.85] tracking-wide">
+        Huitzuco<br /><span class="text-humo">Jaripeyero</span>
+      </span>
+    </a>
+
+    <nav aria-label="Principal" class="hidden items-center gap-8 lg:flex">
+      {enlaces.map((e) => (
+        <a href={e.href} data-medir={`Menú: ${e.texto}`} class="font-display text-xl font-bold uppercase tracking-wide text-ceniza no-underline transition-colors hover:text-naranja">
+          {e.texto}
+        </a>
+      ))}
+      <a href={SITIO.facebook} target="_blank" rel="noopener" data-medir="Facebook: síguenos (menú)" class="btn btn-linea min-h-11 py-2 text-lg">
+        <Icono nombre="facebook" class="size-5" />
+        Síguenos
+      </a>
+    </nav>
+
+    <div class="flex items-center gap-2 lg:hidden">
+      <a href={SITIO.facebook} target="_blank" rel="noopener" data-medir="Facebook: síguenos (menú)" class="btn btn-linea min-h-11 px-3 py-2" aria-label="Facebook de Huitzuco Jaripeyero">
+        <Icono nombre="facebook" class="size-5" />
+      </a>
+      <details class="group relative" data-menu>
+        <summary class="btn btn-linea min-h-11 cursor-pointer list-none px-3 py-2 text-lg [&::-webkit-details-marker]:hidden">
+          <span class="group-open:hidden">Menú</span><span class="hidden group-open:inline">Cerrar</span>
+        </summary>
+        <nav aria-label="Principal" class="absolute right-0 top-[calc(100%+0.5rem)] w-64 border-[length:var(--trazo)] border-ceniza bg-negro">
+          {enlaces.map((e) => (
+            <a href={e.href} data-medir={`Menú: ${e.texto}`} class="block border-b-[length:var(--trazo)] border-ceniza/15 px-5 py-4 font-display text-2xl font-bold uppercase no-underline last:border-0 hover:text-naranja">
+              {e.texto}
+            </a>
+          ))}
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .barra {
+    transition: transform 0.35s var(--ease-hierro);
+  }
+  .barra.oculta {
+    transform: translateY(-100%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .barra { transition: none; }
+  }
+</style>
+
+<script>
+  // La barra se esconde al bajar y reaparece al subir (o siempre que estés hasta arriba)
+  const barra = document.querySelector<HTMLElement>('[data-barra]');
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+  if (barra) {
+    let ultimo = scrollY;
+    let pendiente = false;
+    const revisar = () => {
+      pendiente = false;
+      const y = scrollY;
+      const abierto = menu?.open || barra.contains(document.activeElement);
+      if (y < barra.offsetHeight + 20 || abierto || y < ultimo - 6) barra.classList.remove('oculta');
+      else if (y > ultimo + 6) barra.classList.add('oculta');
+      ultimo = y;
+    };
+    addEventListener(
+      'scroll',
+      () => {
+        if (!pendiente) {
+          pendiente = true;
+          requestAnimationFrame(revisar);
+        }
+      },
+      { passive: true },
+    );
+    barra.addEventListener('focusin', () => barra.classList.remove('oculta'));
+  }
+  // En celular, el menú se cierra al elegir una opción
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => (menu.open = false)));
+</script>

@@ -1,0 +1,21 @@
+Cada archivo .md de esta carpeta es una feria tradicional (fiesta de varios días).
+
+Plantilla:
+---
+nombre: "Feria Tradicional Escuchapa, Guerrero 2026"
+nombreCorto: "Feria de Escuchapa"      # opcional: así sale en la cinta y en las etiquetas
+enHonor: "En honor al Niño Jesús"      # opcional
+lugar: "Escuchapa, Guerrero"
+inicio: 2026-12-25                     # año-mes-día
+fin: 2026-12-30
+imagen: ./imagenes/escuchapa.jpg       # opcional: foto de fondo de su página
+flyersEsperados: 4                     # espacios reservados para flyers (ver src/assets/ferias/LEEME.txt)
+actividades:                           # opcional: lo que trae la feria, una por línea
+  - "Mañanitas, misa y procesión"
+  - "Jaripeos y bailes"
+---
+
+Para ligar un jaripeo a su feria, en el archivo del jaripeo agrega:
+  feria: 2026-12-escuchapa             # el nombre del archivo de la feria, sin .md
+
+La feria se oculta sola al terminar su último día.

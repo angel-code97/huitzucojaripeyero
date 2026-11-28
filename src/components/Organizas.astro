@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import Icono from './Icono.astro';
+import plaza from '../assets/fotos/plaza-de-toros-huitzuco.jpg';
+import { SITIO, whatsappUrl } from '../config';
+
+const mensaje = '¡Hola! Quiero anunciar un jaripeo en Huitzuco Jaripeyero.\nNombre del evento:\nFecha:\nHora:\nLugar:\nMe interesa: ( ) Solo cartelera web (gratis)  ( ) También publicación en Facebook\n(Te mando el flyer aquí mismo)';
+const pasos = [
+  { titulo: 'Escríbenos por WhatsApp', texto: 'Con el botón de abajo se abre el chat con un mensaje listo para llenar.' },
+  { titulo: 'Manda los datos y el flyer', texto: 'Nombre del jaripeo, fecha, hora, lugar y la imagen del cartel.' },
+  { titulo: 'Sale en la cartelera', texto: 'Lo publicamos en esta página sin costo. La publicación en Facebook se cotiza aparte.' },
+];
+---
+<section id="anuncia" class="relative overflow-hidden bg-rojo text-ceniza" aria-labelledby="titulo-anuncia">
+  <div class="organiza-foto pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[60%]" aria-hidden="true">
+    <Image src={plaza} alt="" widths={[640, 1000, 1400]} sizes="(min-width: 1024px) 60vw, 100vw" class="h-full w-full object-cover object-[40%_55%]" loading="lazy" />
+  </div>
+    <div class="relative mx-auto grid max-w-[84rem] gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:px-10 lg:py-28">
+    <div class="lg:col-span-6">
+      <h2 id="titulo-anuncia" data-revela="titulo" class="text-[clamp(3.5rem,9vw,6rem)] font-black uppercase leading-[1.02]">¿Organizas un <span class="text-negro">jaripeo?</span></h2>
+      <p data-revela class="mt-6 max-w-[40ch] text-[1.3rem] font-medium leading-snug">
+        Anúncialo <strong class="font-black text-negro">gratis</strong> en nuestra cartelera web por lanzamiento.
+        ¿Quieres que lo vean nuestros {SITIO.seguidores} seguidores? Pregunta por la publicación en Facebook.
+      </p>
+      <a href={whatsappUrl(mensaje)} target="_blank" rel="noopener" data-medir="WhatsApp: anunciar evento" class="btn mt-9 border-negro bg-negro text-ceniza hover:border-ceniza hover:bg-ceniza hover:text-negro">
+        <Icono nombre="whatsapp" class="size-6" />
+        Anunciar por WhatsApp
+      </a>
+    </div>
+
+    <ol class="space-y-0 border-[length:var(--trazo)] border-negro bg-negro/80 lg:col-span-6 lg:self-center">
+      {pasos.map((p, i) => (
+        <li data-revela class="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-4 border-b-[length:var(--trazo)] border-ceniza/15 p-5 last:border-0 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:p-6">
+          <span class="avivar grid aspect-square place-items-center border-[length:var(--trazo)] border-ceniza/40 font-display text-4xl font-black text-ceniza" aria-hidden="true">{i + 1}</span>
+          <div>
+            <h3 class="text-[1.9rem] font-black uppercase">{p.titulo}</h3>
+            <p class="mt-1.5 text-humo">{p.texto}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  /* Duotono: la plaza de toros de Huitzuco se funde con el rojo */
+  .organiza-foto img {
+    filter: grayscale(1) contrast(1.25);
+    mix-blend-mode: multiply;
+    opacity: 0.6;
+    mask-image: linear-gradient(to right, transparent 0%, #000 50%);
+  }
+  @media (max-width: 1023px) {
+    .organiza-foto img {
+      opacity: 0.35;
+      mask-image: linear-gradient(to bottom, transparent 20%, #000 75%);
+    }
+  }
+</style>

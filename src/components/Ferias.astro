@@ -1,0 +1,112 @@
+---
+import { Image } from 'astro:assets';
+import Icono from './Icono.astro';
+import { whatsappUrl } from '../config';
+import { urlFeria, type Evento, type Feria } from '../lib/fechas';
+
+interface Props {
+  ferias: Feria[];
+  eventos: Evento[];
+}
+const { ferias, eventos } = Astro.props;
+---
+{ferias.length > 0 && (
+  <section id="ferias" class="border-t-[length:var(--trazo)] border-ceniza/15" aria-labelledby="titulo-ferias" data-ferias>
+    <div class="mx-auto max-w-[84rem] px-4 py-20 sm:px-6 lg:px-10 lg:py-24">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <h2 id="titulo-ferias" data-revela="titulo" class="text-[clamp(3.5rem,9vw,6rem)] font-black uppercase">Ferias <span class="text-rojo">tradicionales</span></h2>
+        <p data-revela class="max-w-[44ch] text-humo lg:text-right">Las fiestas de los pueblos de la región, con toda la información de sus eventos.</p>
+      </div>
+
+      <ul class:list={['mt-12 grid gap-6', ferias.length > 1 && 'lg:grid-cols-2']}>
+        {ferias.map((f) => {
+          const suyos = eventos.filter((e) => e.feriaId === f.id);
+          return (
+            <li
+              id={`feria-${f.id}`}
+              class="registro feria scroll-mt-6"
+              data-feria
+              data-inicio={f.inicioISO}
+              data-fin={f.finISO}
+              data-dias={f.dias}
+              data-revela
+            >
+              <article class="flex h-full flex-col border-[length:var(--trazo)] border-ceniza bg-brasa/50">
+                {f.imagen && (
+                  <Image src={f.imagen} alt={`${f.nombre}`} widths={[480, 800, 1100]} sizes="(min-width: 1024px) 45vw, 100vw" class="aspect-[16/9] w-full border-b-[length:var(--trazo)] border-ceniza object-cover" loading="lazy" />
+                )}
+                <div class="grid grow grid-cols-[auto_minmax(0,1fr)] items-start gap-5 p-5 sm:gap-7 sm:p-7">
+                  <p class="sello calienta flex min-w-[6.5rem] flex-col items-center px-3 py-3 text-center font-display font-extrabold uppercase leading-none sm:min-w-[8.5rem]" aria-label={f.rangoLargo}>
+                    {f.sello.cruzaMes ? (
+                      <>
+                        <span class="text-[1.9rem] font-black leading-[0.95] tabular-nums sm:text-[2.4rem]">{f.sello.arriba}</span>
+                        <span class="my-1 text-sm tracking-[0.2em] text-humo">al</span>
+                        <span class="text-[1.9rem] font-black leading-[0.95] tabular-nums sm:text-[2.4rem]">{f.sello.abajo}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span class="text-[2.6rem] font-black leading-[0.9] tabular-nums sm:text-[3.4rem]">{f.sello.arriba}</span>
+                        <span class="mt-1 text-lg tracking-wide">{f.sello.abajo}</span>
+                      </>
+                    )}
+                  </p>
+                  <div class="min-w-0">
+                    <p class="font-display text-lg font-extrabold uppercase leading-none tracking-wide text-naranja" data-estado-feria>
+                      {f.dias} días de fiesta
+                    </p>
+                    <h3 class="mt-2 text-[clamp(1.8rem,3.2vw,2.6rem)] font-black uppercase"><a href={urlFeria(f.id)} data-medir={`Feria: ver página – ${f.nombreCorto}`} class="no-underline hover:text-naranja">{f.nombre}</a></h3>
+                    {f.enHonor && <p class="mt-2 text-ceniza">{f.enHonor}</p>}
+                    <ul class="mt-3 flex flex-col gap-1.5 text-[1rem]">
+                      <li class="flex items-center gap-2"><Icono nombre="lugar" class="size-[1.1rem] shrink-0 text-naranja" />{f.lugar}</li>
+                      <li class="flex items-center gap-2"><Icono nombre="hora" class="size-[1.1rem] shrink-0 text-naranja" />{f.rangoLargo}</li>
+                    </ul>
+                    {f.actividades.length > 0 && (
+                      <ul class="mt-4 flex flex-wrap gap-2" aria-label="Actividades">
+                        {f.actividades.map((a) => (
+                          <li class="border-[length:var(--trazo)] border-ceniza/30 px-2.5 py-1.5 font-display text-[0.95rem] font-bold uppercase leading-tight tracking-wide">{a}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+
+                {suyos.length > 0 && (
+                  <div class="border-t-[length:var(--trazo)] border-ceniza/30 px-5 py-4 sm:px-7">
+                    <h4 class="font-display text-lg font-extrabold uppercase tracking-wide text-humo">Jaripeos de la feria</h4>
+                    <ul class="mt-2 space-y-1">
+                      {suyos.map((e) => (
+                        <li data-jaripeo-feria data-fin={e.fin}>
+                          <a href={`#${e.id}`} class="font-display text-xl font-bold uppercase text-ceniza no-underline hover:text-naranja">
+                            {e.diaSemanaCorto} {e.dia} {e.mesCorto} · {e.titulo}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div class="mt-auto grid grid-cols-[minmax(0,1fr)_auto] border-t-[length:var(--trazo)] border-ceniza">
+                  <a href={urlFeria(f.id)} data-medir={`Feria: ver página – ${f.nombreCorto}`} class="flex min-h-13 items-center justify-center gap-2 bg-rojo px-4 font-display text-lg font-extrabold uppercase tracking-wide text-ceniza no-underline transition-colors hover:bg-naranja hover:text-negro">
+                    Ver flyers y programa
+                    <Icono nombre="flecha" class="size-5" />
+                  </a>
+                  <a
+                    data-medir={`WhatsApp: compartir feria – ${f.nombreCorto}`}
+                    href={whatsappUrl(`${f.nombre} — ${f.rangoLargo}, ${f.lugar}. Flyers y programa: ${new URL(urlFeria(f.id), Astro.site)}`)}
+                    target="_blank"
+                    rel="noopener"
+                    class="flex min-h-13 items-center justify-center gap-2 border-l-[length:var(--trazo)] border-ceniza px-5 font-display text-lg font-extrabold uppercase tracking-wide no-underline transition-colors hover:bg-ceniza hover:text-negro"
+                    aria-label={`Compartir ${f.nombre} por WhatsApp`}
+                  >
+                    <Icono nombre="whatsapp" class="size-5" />
+                    <span class="hidden sm:inline">Compartir</span>
+                  </a>
+                </div>
+              </article>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+)}

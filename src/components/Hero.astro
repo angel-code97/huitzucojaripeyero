@@ -1,0 +1,319 @@
+---
+import { Image } from 'astro:assets';
+import Flyer from './Flyer.astro';
+import toroCafe from '../assets/fotos/toro-cafe.jpg';
+import Icono from './Icono.astro';
+import { SITIO, VIDEOS_URL, whatsappUrl } from '../config';
+import { urlFeria, type Evento, type Feria, type Proximo } from '../lib/fechas';
+
+interface Props {
+  eventos: Evento[];
+  proximos: Proximo[];
+  ferias: Feria[];
+}
+// Se preparan varias placas; en el navegador se muestra la del primer evento que no ha pasado.
+const placas = Astro.props.eventos.slice(0, 5);
+// "Próximos eventos": lo siguiente después de la placa (jaripeos y ferias). El navegador ajusta cuáles se ven.
+// Sin jaripeos anunciados, la placa muestra la feria más próxima.
+const feriasPlaca = Astro.props.ferias.slice(0, 3);
+const primeraId = placas[0]?.id ?? feriasPlaca[0]?.id;
+const siguientes = Astro.props.proximos.filter((p) => p.id !== primeraId).slice(0, 8);
+const unidades = [
+  { clave: 'd', texto: 'días' },
+  { clave: 'h', texto: 'horas' },
+  { clave: 'm', texto: 'min' },
+  { clave: 's', texto: 'seg' },
+];
+---
+<section class="relative overflow-hidden" aria-labelledby="titulo-sitio">
+  <div class="hero-foto pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[64%]" aria-hidden="true">
+    <Image src={toroCafe} alt="" widths={[640, 1000, 1400]} sizes="(min-width: 1024px) 64vw, 100vw" class="h-full w-full object-cover object-[50%_30%]" loading="eager" />
+  </div>
+  <div class="relative mx-auto grid max-w-[84rem] gap-x-10 gap-y-8 px-4 pb-14 pt-8 sm:px-6 sm:pt-14 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:px-10 lg:pb-20 lg:pt-16">
+    <h1 id="titulo-sitio" class="font-black uppercase leading-[0.8] tracking-[-0.01em] text-[clamp(4.25rem,22vw,10.5rem)] lg:col-span-12 lg:col-start-1 lg:row-start-1 lg:text-[clamp(7rem,12.6vw,12.5rem)]">
+        <span class="revelar block">Huitzuco</span>
+        <span class="revelar revelar-2 titulo-hierro block text-rojo">Jaripeyero</span>
+      </h1>
+
+      <div class="lg:col-span-6 lg:col-start-1 lg:row-start-2 lg:self-start">
+      <p class="mt-0 max-w-[26ch] text-[clamp(1.35rem,2.4vw,1.75rem)] font-medium leading-snug text-ceniza">
+        Todos los jaripeos de Huitzuco y la región, en un solo lugar.
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#jaripeos" data-medir="Hero: ver próximos jaripeos" class="btn btn-rojo">
+          Ver próximos jaripeos
+          <Icono nombre="flecha" class="size-5" />
+        </a>
+        <a href={VIDEOS_URL} target="_blank" rel="noopener" data-medir="Facebook: ver videos" class="btn btn-linea">
+          <Icono nombre="play" class="size-5" />
+          Ver videos
+        </a>
+      </div>
+
+      <a href={SITIO.facebook} target="_blank" rel="noopener" data-medir="Facebook: seguidores (hero)" class="mt-8 inline-flex items-center gap-3 text-humo no-underline transition-colors hover:text-ceniza">
+        <Icono nombre="facebook" class="size-6 text-ceniza" />
+        <span><strong class="font-display text-[1.75rem] font-black leading-none text-naranja">{SITIO.seguidores}</strong> seguidores en Facebook</span>
+      </a>
+    </div>
+
+    <aside class="relative z-10 lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1 lg:self-start lg:mt-4" aria-label="Próximo jaripeo">
+      {placas.map((e, i) => (
+        <article
+          class="placa border-[length:var(--trazo)] border-ceniza bg-cuero shadow-[0_24px_48px_-12px_rgb(0_0_0/0.9)]"
+          data-hero-evento
+          data-id={e.id}
+          data-inicio={e.inicio}
+          data-fin={e.fin}
+          hidden={i > 0}
+        >
+          <div class="flex items-end justify-between gap-3 border-b-[length:var(--trazo)] border-ceniza bg-negro px-4 py-3 sm:px-5">
+            <p class="font-display text-lg font-extrabold uppercase leading-tight tracking-wide text-humo">
+              <span class="block text-ceniza">Próximo jaripeo</span>
+              <span data-estado>faltan</span>
+            </p>
+            <dl class="flex gap-1.5 sm:gap-2" data-cuenta>
+              {unidades.map((u) => (
+                <div class="flex flex-col items-center">
+                  <dd class:list={['order-1 grid overflow-hidden h-12 min-w-[2.9rem] place-items-center border-[length:var(--trazo)] px-1 font-display text-[2rem] font-black tabular-nums leading-none sm:h-14 sm:min-w-[3.4rem] sm:text-[2.4rem]', u.clave === 's' ? 'border-naranja text-naranja' : 'border-ceniza/40 text-ceniza']} data-unidad={u.clave}>
+                    <span class="inline-block" data-digito>--</span>
+                  </dd>
+                  <dt class="order-2 mt-1 text-[0.7rem] font-bold uppercase tracking-[0.12em] text-humo">{u.texto}</dt>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {e.flyer ? (
+            <>
+              {/* Con flyer: el flyer manda, completo y sin recortar */}
+              <a
+                href={e.flyer.src}
+                data-visor="hero"
+                data-medir={`Hero: abrir flyer – ${e.titulo}`}
+                class="flyer-hero relative block overflow-hidden border-b-[length:var(--trazo)] border-ceniza bg-negro"
+                aria-label={`Ver en grande el flyer de ${e.titulo}`}
+              >
+                <Image src={e.flyer} alt="" aria-hidden="true" width={480} widths={[480, 960]} sizes="(min-width: 1024px) 30vw, 92vw" class="fondo-flyer absolute inset-0 h-full w-full object-cover" loading={i === 0 ? 'eager' : 'lazy'} />
+                <Image src={e.flyer} alt={`Flyer de ${e.titulo}`} width={480} widths={[480, 960]} sizes="(min-width: 1024px) 30vw, 92vw" class="relative mx-auto h-[clamp(20rem,52vh,27rem)] w-auto max-w-full object-contain" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
+                <span class="absolute bottom-2 right-2 flex items-center gap-1.5 bg-negro/85 px-2 py-1 font-display text-sm font-extrabold uppercase tracking-wide text-ceniza">
+                  <Icono nombre="flecha" class="size-4 -rotate-45" />
+                  Ver en grande
+                </span>
+              </a>
+              <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 p-4 sm:p-5">
+                <p class="sello flex min-w-[4.75rem] flex-col items-center px-2 py-2 text-center font-display font-extrabold uppercase leading-none" aria-label={`${e.diaSemana} ${e.dia} de ${e.mes} de ${e.anio}`}>
+                  <span class="text-base tracking-wide">{e.diaSemanaCorto}</span>
+                  <span class="estampar text-[3.2rem] font-black leading-[0.85] text-rojo tabular-nums">{e.dia}</span>
+                  <span class="text-base tracking-wide">{e.mesCorto}</span>
+                </p>
+                <div class="min-w-0">
+                  <h2 class="text-[clamp(1.4rem,2.4vw,1.8rem)] font-black uppercase leading-[0.95]">{e.titulo}</h2>
+                  <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.95rem] leading-snug">
+                    <li class="flex items-center gap-1.5"><Icono nombre="lugar" class="size-[1.05rem] shrink-0 text-naranja" />{e.lugar}</li>
+                    <li class="flex items-center gap-1.5"><Icono nombre="hora" class="size-[1.05rem] shrink-0 text-naranja" />{e.hora12}</li>
+                  </ul>
+                  {e.feriaNombre && (
+                    <a href={urlFeria(e.feriaId!)} data-medir={`Feria: ver página – ${e.feriaNombre}`} class="mt-2.5 inline-block w-fit border-[length:var(--trazo)] border-naranja px-2 py-1 font-display text-sm font-extrabold uppercase leading-none tracking-[0.12em] text-naranja no-underline hover:bg-naranja hover:text-negro">{e.feriaNombre}</a>
+                  )}
+                </div>
+              </div>
+            </>
+          ) : (
+          <div class="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] gap-4 p-4 sm:gap-5 sm:p-5">
+            <Flyer evento={e} ancho={320} prioridad={i === 0} class="text-[0.95rem]" />
+            <div class="flex min-w-0 flex-col">
+              <p class="font-display font-extrabold uppercase leading-none">
+                <span class="block text-xl tracking-wide text-humo">{e.diaSemana}</span>
+                <span class="estampar block text-[clamp(5rem,12vw,7.5rem)] font-black leading-[0.82] text-rojo tabular-nums">{e.dia}</span>
+                <span class="block text-2xl tracking-wide">{e.mes} {e.anio}</span>
+              </p>
+              <h2 class="mt-4 text-[clamp(1.6rem,3vw,2.1rem)] font-black uppercase">{e.titulo}</h2>
+              {e.feriaNombre && (
+                <a href={urlFeria(e.feriaId!)} data-medir={`Feria: ver página – ${e.feriaNombre}`} class="mt-2 inline-block w-fit border-[length:var(--trazo)] border-naranja px-2 py-1 font-display text-sm font-extrabold uppercase leading-none tracking-[0.12em] text-naranja no-underline hover:bg-naranja hover:text-negro">{e.feriaNombre}</a>
+              )}
+              <ul class="mt-3 space-y-1.5 text-[0.98rem] leading-snug">
+                <li class="flex gap-2"><Icono nombre="lugar" class="mt-0.5 size-[1.1rem] shrink-0 text-naranja" />{e.lugar}</li>
+                <li class="flex gap-2"><Icono nombre="hora" class="mt-0.5 size-[1.1rem] shrink-0 text-naranja" />{e.hora12}</li>
+              </ul>
+            </div>
+          </div>
+          )}
+
+          <div class="grid grid-cols-2 border-t-[length:var(--trazo)] border-ceniza">
+            <a href={`#${e.id}`} data-medir="Hero: ver en cartelera" class="flex min-h-13 items-center justify-center gap-2 border-r-[length:var(--trazo)] border-ceniza font-display text-lg font-extrabold uppercase tracking-wide no-underline transition-colors hover:bg-ceniza hover:text-negro">
+              Ver en cartelera
+            </a>
+            <a
+              data-medir={`WhatsApp: compartir jaripeo – ${e.titulo}`}
+              href={whatsappUrl(`${e.titulo} — ${e.diaSemana} ${e.dia} de ${e.mes.toLowerCase()}, ${e.hora12}, ${e.lugar}. Visto en Huitzuco Jaripeyero.`)}
+              target="_blank"
+              rel="noopener"
+              class="flex min-h-13 items-center justify-center gap-2 font-display text-lg font-extrabold uppercase tracking-wide no-underline transition-colors hover:bg-ceniza hover:text-negro"
+            >
+              <Icono nombre="whatsapp" class="size-5" />
+              Compartir
+            </a>
+          </div>
+        </article>
+      ))}
+
+      {feriasPlaca.map((f, i) => (
+        <article
+          class="placa border-[length:var(--trazo)] border-ceniza bg-cuero shadow-[0_24px_48px_-12px_rgb(0_0_0/0.9)]"
+          data-hero-feria
+          data-feria
+          data-id={f.id}
+          data-inicio={f.inicioISO}
+          data-fin={f.finISO}
+          data-dias={f.dias}
+          hidden={placas.length > 0 || i > 0}
+        >
+          <div class="flex items-center justify-between gap-3 border-b-[length:var(--trazo)] border-ceniza bg-negro px-4 py-3 sm:px-5">
+            <p class="font-display text-lg font-extrabold uppercase leading-tight tracking-wide text-ceniza">Feria tradicional</p>
+            <p class="font-display text-[1.6rem] font-black uppercase leading-none text-naranja" data-estado-feria>{f.dias} días de fiesta</p>
+          </div>
+
+          <div class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-5 p-4 sm:p-5">
+            <p class="sello flex min-w-[7rem] flex-col items-center px-3 py-3 text-center font-display font-extrabold uppercase leading-none" aria-label={f.rangoLargo}>
+              {f.sello.cruzaMes ? (
+                <>
+                  <span class="text-[2.1rem] font-black leading-[0.95] tabular-nums">{f.sello.arriba}</span>
+                  <span class="my-1 text-sm tracking-[0.2em] text-humo">al</span>
+                  <span class="text-[2.1rem] font-black leading-[0.95] tabular-nums">{f.sello.abajo}</span>
+                </>
+              ) : (
+                <>
+                  <span class="estampar text-[3rem] font-black leading-[0.9] tabular-nums text-rojo">{f.sello.arriba}</span>
+                  <span class="mt-1 text-xl tracking-wide">{f.sello.abajo}</span>
+                </>
+              )}
+            </p>
+            <div class="min-w-0">
+              <h2 class="text-[clamp(1.6rem,3vw,2.1rem)] font-black uppercase">{f.nombre}</h2>
+              {f.enHonor && <p class="mt-2 text-[0.98rem]">{f.enHonor}</p>}
+              <ul class="mt-3 space-y-1.5 text-[0.98rem] leading-snug">
+                <li class="flex gap-2"><Icono nombre="lugar" class="mt-0.5 size-[1.1rem] shrink-0 text-naranja" />{f.lugar}</li>
+                <li class="flex gap-2"><Icono nombre="hora" class="mt-0.5 size-[1.1rem] shrink-0 text-naranja" />{f.rangoLargo}</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-[minmax(0,1fr)_auto] border-t-[length:var(--trazo)] border-ceniza">
+            <a href={urlFeria(f.id)} data-medir={`Feria: ver página – ${f.nombreCorto}`} class="flex min-h-13 items-center justify-center gap-2 bg-rojo px-4 font-display text-lg font-extrabold uppercase tracking-wide text-ceniza no-underline transition-colors hover:bg-naranja hover:text-negro">
+              Ver flyers y programa
+              <Icono nombre="flecha" class="size-5" />
+            </a>
+            <a
+              data-medir={`WhatsApp: compartir feria – ${f.nombreCorto}`}
+              href={whatsappUrl(`${f.nombre} — ${f.rangoLargo}, ${f.lugar}. Flyers y programa: ${new URL(urlFeria(f.id), Astro.site)}`)}
+              target="_blank"
+              rel="noopener"
+              class="flex min-h-13 items-center justify-center border-l-[length:var(--trazo)] border-ceniza px-5 no-underline transition-colors hover:bg-ceniza hover:text-negro"
+              aria-label={`Compartir ${f.nombre} por WhatsApp`}
+            >
+              <Icono nombre="whatsapp" class="size-5" />
+            </a>
+          </div>
+        </article>
+      ))}
+
+      <div class="border-[length:var(--trazo)] border-ceniza bg-cuero p-6" data-hero-vacio hidden={placas.length > 0 || feriasPlaca.length > 0}>
+        <h2 class="text-4xl font-black uppercase">Se viene el próximo</h2>
+        <p class="mt-3 max-w-[38ch] text-humo">Por ahora no hay jaripeos anunciados. Síguenos en Facebook para enterarte primero.</p>
+        <a href={SITIO.facebook} target="_blank" rel="noopener" data-medir="Facebook: seguir (sin eventos)" class="btn btn-rojo mt-5">
+          <Icono nombre="facebook" class="size-5" /> Seguir la página
+        </a>
+      </div>
+      {siguientes.length > 0 && (
+        <nav aria-labelledby="proximos-eventos" class="mt-5" data-despues>
+          <h2 id="proximos-eventos" class="font-display text-lg font-extrabold uppercase tracking-wide text-humo">Próximos eventos</h2>
+          <ul class="mt-1 divide-y-[length:var(--trazo)] divide-ceniza/15 border-t-[length:var(--trazo)] border-ceniza/15">
+            {siguientes.map((p, i) => (
+              <li data-sig data-id={p.id} data-tipo={p.tipo} data-inicio={p.inicio} data-fin={p.fin} hidden={i > 2}>
+                <a href={p.enlace} data-medir={`Hero: próximos eventos – ${p.texto}`} class="group grid grid-cols-[8.5rem_minmax(0,1fr)] items-baseline gap-3 py-2.5 no-underline">
+                  <span class:list={['font-display text-lg font-extrabold uppercase leading-none tracking-wide', p.tipo === 'feria' ? 'text-rojo' : 'text-naranja']} data-sig-fecha>{p.fecha}</span>
+                  <span class="font-display text-xl font-bold uppercase leading-[1.05] text-ceniza transition-colors group-hover:text-naranja">
+                    {p.texto}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </aside>
+  </div>
+</section>
+
+<style>
+  /* La foto de fondo: en blanco y negro, apagada y fundida al cuero */
+  .hero-foto img {
+    filter: grayscale(1) contrast(1.15) brightness(0.8);
+    opacity: 0.34;
+    mask-image: linear-gradient(to right, transparent 0%, #000 55%), linear-gradient(to top, transparent 0%, #000 30%);
+    mask-composite: intersect;
+    animation: foto-entra 1.6s var(--ease-hierro) both;
+  }
+  @media (max-width: 1023px) {
+    .hero-foto img {
+      opacity: 0.22;
+      mask-image: linear-gradient(to top, transparent 15%, #000 70%);
+    }
+  }
+  @keyframes foto-entra {
+    from { opacity: 0; transform: scale(1.06); }
+  }
+
+  /* Fondo del flyer: la misma imagen, desenfocada y oscura, rellena los lados sin recortar el flyer */
+  .fondo-flyer {
+    filter: blur(24px) brightness(0.45) saturate(1.2);
+    transform: scale(1.2);
+  }
+  .flyer-hero > img:not(.fondo-flyer) {
+    transition: transform 0.6s var(--ease-hierro);
+  }
+  .flyer-hero:hover > img:not(.fondo-flyer) {
+    transform: scale(1.02);
+  }
+
+  /* El herraje: el título se estampa, la placa entra y la fecha cae marcada a fuego */
+  .revelar {
+    animation: revelar 0.75s var(--ease-hierro) 0.1s both;
+  }
+  .revelar-2 {
+    animation:
+      revelar 0.75s var(--ease-hierro) 0.28s both,
+      encender 1.6s var(--ease-hierro) 0.35s both;
+  }
+  .placa:not([hidden]) {
+    animation:
+      placa-entra 0.7s var(--ease-hierro) 0.5s both,
+      placa-calor 1.2s var(--ease-hierro) 0.9s both;
+  }
+  .placa:not([hidden]) .estampar {
+    animation: estampar 0.6s var(--ease-hierro) 1.05s both;
+  }
+  @keyframes revelar {
+    from { clip-path: inset(-0.35em 100% -0.25em 0); transform: translateX(-0.04em); }
+    to { clip-path: inset(-0.35em -5% -0.25em 0); transform: none; }
+  }
+  @keyframes placa-entra {
+    from { clip-path: inset(0 0 100% 0); transform: translateY(1.5rem); }
+    to { clip-path: inset(0 -20% -20% -20%); transform: none; }
+  }
+  @keyframes placa-calor {
+    from { border-color: var(--color-naranja); }
+    to { border-color: var(--color-ceniza); }
+  }
+  @keyframes estampar {
+    0% { transform: scale(1.35); filter: blur(8px); opacity: 0; color: var(--color-naranja); }
+    60% { transform: scale(0.97); filter: blur(0); opacity: 1; color: var(--color-naranja); }
+    100% { transform: none; filter: none; opacity: 1; color: var(--color-rojo); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .revelar, .placa:not([hidden]) .estampar, .hero-foto img { animation: none; }
+    .revelar-2 { animation: encender 1.2s ease-out both; }
+    .placa:not([hidden]) { animation: placa-calor 1.2s ease-out both; }
+  }
+</style>

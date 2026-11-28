@@ -1,0 +1,65 @@
+---
+import '../styles/global.css';
+import { ANALITICA, SITIO } from '../config';
+import Visor from '../components/Visor.astro';
+
+const medir = import.meta.env.PROD;
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+}
+const {
+  titulo = `${SITIO.nombre} | Jaripeos de Huitzuco y la región`,
+  descripcion = 'Todos los jaripeos de Huitzuco, Guerrero, y la región en un solo lugar: fechas, lugares, horarios y flyers.',
+} = Astro.props;
+---
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#000000" />
+    <script is:inline>
+      if (window.IntersectionObserver && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('js-anima');
+      }
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:locale" content="es_MX" />
+    {medir && ANALITICA.umami && (
+      <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id={ANALITICA.umami}></script>
+    )}
+    {medir && ANALITICA.clarity && (
+      <script is:inline define:vars={{ id: ANALITICA.clarity }}>
+        (function (c, l, a, r, i, t, y) {
+          c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+          t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+          y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+        })(window, document, 'clarity', 'script', id);
+      </script>
+    )}
+    <script is:inline>
+      // Cada elemento con data-medir="Nombre del clic" se cuenta en Umami y en Clarity
+      document.addEventListener('click', function (ev) {
+        var el = ev.target.closest && ev.target.closest('[data-medir]');
+        if (!el) return;
+        var nombre = el.getAttribute('data-medir');
+        if (window.umami && window.umami.track) window.umami.track(nombre);
+        if (window.clarity) window.clarity('event', nombre);
+      });
+    </script>
+  </head>
+  <body class="min-h-dvh">
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-rojo focus:px-4 focus:py-3 focus:text-ceniza">Saltar al contenido</a>
+    <slot />
+    <Visor />
+  </body>
+</html>

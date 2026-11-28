@@ -1,0 +1,8 @@
+Pon aquí los flyers de tu autoría (jpg, png o webp). Aparecen solos en la sección "Diseñamos tu flyer".
+
+- Se muestran hasta 4, ordenados por nombre de archivo. Usa números al inicio para elegir el orden:
+    1-jaripeo-tlaxmalac.jpg
+    2-feria-quetzalapa.jpg
+- El nombre del archivo se usa como descripción de la imagen, así que ponle un nombre claro.
+- Lo ideal es formato vertical 4:5 (por ejemplo 1080×1350). Otros tamaños se recortan al centro.
+- Mientras no haya flyers, en tu computadora (npm run dev) verás espacios marcados. En el sitio publicado esos espacios no aparecen.

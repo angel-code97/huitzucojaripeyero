@@ -1,0 +1,182 @@
+---
+import { Image } from 'astro:assets';
+import Flyer from './Flyer.astro';
+import toroReparando from '../assets/fotos/toro-reparando.jpg';
+import Icono from './Icono.astro';
+import { SITIO, whatsappUrl } from '../config';
+import { agruparPorMes, urlFeria, type Evento } from '../lib/fechas';
+
+interface Props {
+  eventos: Evento[];
+}
+const grupos = agruparPorMes(Astro.props.eventos);
+---
+<section id="jaripeos" class="relative overflow-hidden" aria-labelledby="titulo-cartelera">
+  <div class="cartelera-foto pointer-events-none absolute right-0 top-0 h-[28rem] w-full sm:h-[30rem] lg:h-[33rem] lg:w-[62%]" aria-hidden="true">
+    <Image src={toroReparando} alt="" widths={[640, 1000, 1400]} sizes="(min-width: 1024px) 62vw, 100vw" class="h-full w-full object-cover object-[45%_38%]" loading="lazy" />
+  </div>
+  <div class="relative mx-auto max-w-[84rem] px-4 pb-20 pt-20 sm:px-6 lg:px-10 lg:pb-28 lg:pt-28">
+  <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+    <div>
+      <h2 id="titulo-cartelera" data-revela="titulo" class="text-[clamp(3.5rem,9vw,6rem)] font-black uppercase">Próximos <span class="text-rojo">jaripeos</span></h2>
+      <p data-revela class="mt-4 max-w-[52ch] text-humo">Fecha, lugar y hora de cada jaripeo anunciado.</p>
+    </div>
+
+    {grupos.length > 1 && (
+      <div role="group" aria-label="Filtrar por mes" data-revela class="flex flex-wrap gap-2 lg:shrink-0 lg:flex-nowrap" data-filtros>
+        <button type="button" class="filtro" aria-pressed="true" data-mes="todos" data-medir="Cartelera: filtro Todos">Todos</button>
+        {grupos.map((g) => (
+          <button type="button" class="filtro" aria-pressed="false" data-mes={g.clave} data-medir={`Cartelera: filtro ${g.mes}`}>{g.mes}</button>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <div class="mt-12 space-y-14 [view-transition-name:cartelera]" data-cartelera>
+    {grupos.map((g) => (
+      <section data-grupo={g.clave} aria-labelledby={`mes-${g.clave}`}>
+        <h3 id={`mes-${g.clave}`} data-revela="titulo" class="flex items-baseline gap-4 border-b-[length:var(--trazo)] border-ceniza pb-2 text-[2.4rem] font-black uppercase">
+          {g.mes} <span class="text-humo">{g.anio}</span>
+        </h3>
+
+        <ol class="divide-y-[length:var(--trazo)] divide-ceniza/15">
+          {g.eventos.map((e) => (
+            <li
+              id={e.id}
+              class:list={['registro scroll-mt-6', e.destacado && 'bg-brasa/60']}
+              data-evento
+              data-revela
+              data-fin={e.fin}
+            >
+              <article class="grid grid-cols-[4.75rem_minmax(0,1fr)] items-start gap-x-4 py-6 sm:grid-cols-[8.5rem_minmax(0,1fr)_14rem] sm:items-center sm:gap-x-8 sm:px-4 lg:grid-cols-[9.5rem_minmax(0,1fr)_18rem]">
+                <p class:list={['sello calienta flex flex-col items-center px-1 py-2 text-center font-display font-extrabold uppercase leading-none sm:py-3', e.destacado && 'sello-destacado']} aria-label={`${e.diaSemana} ${e.dia} de ${e.mes} de ${e.anio}`}>
+                  <span class="text-base tracking-wide sm:text-lg">{e.diaSemanaCorto}</span>
+                  <span class="text-[3.1rem] font-black leading-[0.85] tabular-nums sm:text-[5rem]">{e.dia}</span>
+                  <span class="text-base tracking-wide sm:text-lg">{e.mesCorto}</span>
+                </p>
+
+                <div class="min-w-0">
+                  <h4 class="font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-black uppercase leading-[0.92] [text-wrap:balance]">{e.titulo}</h4>
+                  <ul class="mt-3 flex flex-col gap-x-6 gap-y-1.5 text-[1rem] sm:flex-row sm:flex-wrap sm:items-center">
+                    <li class="flex items-center gap-2"><Icono nombre="lugar" class="size-[1.1rem] shrink-0 text-naranja" />{e.lugar}</li>
+                    <li class="flex items-center gap-2"><Icono nombre="hora" class="size-[1.1rem] shrink-0 text-naranja" />{e.hora12}</li>
+                    {e.feriaNombre && (
+                      <li>
+                        <a href={urlFeria(e.feriaId!)} data-medir={`Feria: ver página – ${e.feriaNombre}`} class="inline-block border-[length:var(--trazo)] border-naranja px-2 py-1 font-display text-sm font-extrabold uppercase leading-none tracking-[0.12em] text-naranja no-underline hover:bg-naranja hover:text-negro">{e.feriaNombre}</a>
+                      </li>
+                    )}
+                    {e.destacado && (
+                      <li class="w-fit bg-rojo px-2 py-1 font-display text-sm font-extrabold uppercase leading-none tracking-[0.12em] text-ceniza">Destacado</li>
+                    )}
+                  </ul>
+                  <a
+                    data-medir={`WhatsApp: compartir jaripeo – ${e.titulo}`}
+                    href={whatsappUrl(`${e.titulo} — ${e.diaSemana} ${e.dia} de ${e.mes.toLowerCase()}, ${e.hora12}, ${e.lugar}. Visto en Huitzuco Jaripeyero.`)}
+                    target="_blank"
+                    rel="noopener"
+                    class="mt-4 inline-flex min-h-11 w-fit items-center gap-2 font-display text-lg font-extrabold uppercase tracking-wide text-humo no-underline transition-colors hover:text-naranja"
+                  >
+                    <Icono nombre="compartir" class="size-5" />
+                    Compartir
+                  </a>
+                </div>
+
+                <div class={e.flyer ? 'col-span-2 mt-5 sm:col-span-1 sm:mt-0' : 'hidden sm:block'}>
+                  <Flyer evento={e} ancho={360} class="w-full" />
+                </div>
+              </article>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+
+  <div class="ver-mas-caja relative mt-2" data-ver-mas-caja hidden>
+    <button
+      type="button"
+      class="ver-mas group flex w-full items-center justify-center gap-4 border-[length:var(--trazo)] border-rojo bg-rojo px-6 py-5 text-ceniza transition-colors hover:border-naranja hover:bg-naranja hover:text-negro sm:py-6"
+      data-ver-mas
+      data-medir="Cartelera: ver más jaripeos"
+    >
+      <span class="flecha-abajo grid size-11 shrink-0 place-items-center border-[length:var(--trazo)] border-current sm:size-12">
+        <Icono nombre="flecha" class="size-6 rotate-90" />
+      </span>
+      <span class="text-left">
+        <span class="block font-display text-[clamp(1.7rem,4vw,2.4rem)] font-black uppercase leading-none tracking-wide">Ver más jaripeos</span>
+        <span class="mt-1 block font-display text-lg font-extrabold uppercase tracking-wide opacity-85" data-ver-mas-cuenta></span>
+      </span>
+    </button>
+  </div>
+
+  <div class="mt-12 border-[length:var(--trazo)] border-ceniza p-8 text-center" data-cartelera-vacia hidden={grupos.length > 0}>
+    <h3 class="text-4xl font-black uppercase">Aún no hay jaripeos anunciados</h3>
+    <p class="mx-auto mt-3 max-w-[44ch] text-humo">En cuanto se confirme el próximo lo publicamos aquí y en Facebook.</p>
+    <a href={SITIO.facebook} target="_blank" rel="noopener" data-medir="Facebook: ir (cartelera vacía)" class="btn btn-linea mt-6"><Icono nombre="facebook" class="size-5" /> Ir a Facebook</a>
+  </div>
+  </div>
+</section>
+
+<style>
+  /* Desvanecido sobre el último jaripeo visible: indica que la lista sigue */
+  .ver-mas-caja::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 7rem;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--color-negro));
+  }
+  .ver-mas .flecha-abajo {
+    animation: rebote 1.8s var(--ease-hierro) infinite;
+  }
+  .ver-mas:hover .flecha-abajo {
+    animation: none;
+    transform: translateY(3px);
+  }
+  @keyframes rebote {
+    0%, 60%, 100% { transform: none; }
+    30% { transform: translateY(5px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ver-mas .flecha-abajo { animation: none; }
+  }
+  .pag-oculto {
+    display: none !important;
+  }
+  /* Solo el encabezado lleva foto: el toro reparando, apagado y fundido antes de la lista */
+  .cartelera-foto img {
+    filter: grayscale(1) contrast(1.15) brightness(0.8);
+    opacity: 0.3;
+    mask-image: linear-gradient(to right, transparent 0%, #000 50%), linear-gradient(to bottom, #000 35%, transparent 95%);
+    mask-composite: intersect;
+  }
+  @media (max-width: 1023px) {
+    .cartelera-foto img {
+      opacity: 0.2;
+      mask-image: linear-gradient(to bottom, #000 25%, transparent 90%);
+    }
+  }
+  .filtro {
+    min-height: 2.9rem;
+    padding: 0.45rem 1.1rem;
+    border: var(--trazo) solid color-mix(in srgb, var(--color-ceniza) 35%, transparent);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: border-color 0.25s var(--ease-hierro), background-color 0.25s var(--ease-hierro), color 0.25s var(--ease-hierro);
+  }
+  .filtro:hover {
+    border-color: var(--color-naranja);
+    color: var(--color-naranja);
+  }
+  .filtro[aria-pressed='true'] {
+    background: var(--color-ceniza);
+    border-color: var(--color-ceniza);
+    color: var(--color-negro);
+  }
+</style>

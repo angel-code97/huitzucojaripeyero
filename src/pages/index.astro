@@ -1,0 +1,252 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Cinta from '../components/Cinta.astro';
+import Cartelera from '../components/Cartelera.astro';
+import Organizas from '../components/Organizas.astro';
+// Secciones ocultas por ahora: para mostrarlas, quita el // de estas dos líneas y de las de abajo.
+// import Corral from '../components/Corral.astro';
+// import Flyers from '../components/Flyers.astro';
+import Footer from '../components/Footer.astro';
+import Ferias from '../components/Ferias.astro';
+import { mezclar, proximasFerias, proximosEventos } from '../lib/fechas';
+
+const eventos = await proximosEventos();
+const ferias = await proximasFerias();
+const proximos = mezclar(eventos, ferias);
+// La cinta anuncia las ferias; los jaripeos que pertenecen a una feria no se repiten ahí (sí los sueltos)
+const enCinta = mezclar(eventos.filter((e) => !e.feriaId), ferias);
+---
+<Base>
+  <Header />
+  <main id="contenido">
+    <Hero eventos={eventos} proximos={proximos} ferias={ferias} />
+    <Cinta items={enCinta} />
+    <Ferias ferias={ferias} eventos={eventos} />
+    <Cartelera eventos={eventos} />
+    {/* Ocultas por ahora: "Antes de salir al ruedo" (fotos de toros) y "Diseñamos tu flyer" */}
+    {/* <Corral /> */}
+    {/* <Flyers /> */}
+    <Organizas />
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  // El sitio es estático: aquí se aplica la fecha real del visitante.
+  const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ahora = () => Date.now();
+  const vencido = (el: HTMLElement) => Date.parse(el.dataset.fin ?? '') < ahora();
+
+  // 1. Quitar lo que ya pasó
+  document.querySelectorAll<HTMLElement>('[data-evento], [data-feria], [data-jaripeo-feria], [data-sig], .cinta li[data-fin]').forEach((el) => {
+    if (vencido(el)) el.remove();
+  });
+  document.querySelectorAll<HTMLElement>('[data-grupo]').forEach((g) => {
+    if (!g.querySelector('[data-evento]')) {
+      document.querySelector(`.filtro[data-mes="${g.dataset.grupo}"]`)?.remove();
+      g.remove();
+    }
+  });
+  if (!document.querySelector('[data-evento]')) {
+    document.querySelector<HTMLElement>('[data-cartelera-vacia]')?.removeAttribute('hidden');
+    document.querySelector('[data-filtros]')?.remove();
+  } else if (document.querySelectorAll('.filtro').length <= 2) {
+    document.querySelector('[data-filtros]')?.remove();
+  }
+
+  if (!document.querySelector('[data-feria]')) document.querySelector('[data-ferias]')?.remove();
+
+  // Estado de cada feria: cuánto falta o en qué día va
+  const DIA = 86400000;
+  document.querySelectorAll<HTMLElement>('[data-feria]').forEach((f) => {
+    const estado = f.querySelector<HTMLElement>('[data-estado-feria]');
+    if (!estado) return;
+    const inicio = Date.parse(f.dataset.inicio ?? '');
+    const dias = Number(f.dataset.dias);
+    if (ahora() < inicio) {
+      const faltan = Math.ceil((inicio - ahora()) / DIA);
+      estado.textContent = faltan === 1 ? '¡Mañana empieza!' : `Faltan ${faltan} días`;
+    } else {
+      const dia = Math.min(dias, Math.floor((ahora() - inicio) / DIA) + 1);
+      estado.textContent = `¡En fiesta! Día ${dia} de ${dias}`;
+      estado.classList.replace('text-naranja', 'text-rojo');
+    }
+  });
+
+  // 2. Placa del próximo jaripeo + cuenta regresiva
+  const placas = [...document.querySelectorAll<HTMLElement>('[data-hero-evento]')];
+  const placa = placas.find((p) => !vencido(p));
+  placas.forEach((p) => (p.hidden = p !== placa));
+  // Sin jaripeos vigentes, la placa muestra la feria más próxima
+  const feriasHero = [...document.querySelectorAll<HTMLElement>('[data-hero-feria]')];
+  const feriaPlaca = placa ? undefined : feriasHero.find((f) => !vencido(f));
+  feriasHero.forEach((f) => (f.hidden = f !== feriaPlaca));
+  const mostrada = placa ?? feriaPlaca;
+  document.querySelector<HTMLElement>('[data-hero-vacio]')?.toggleAttribute('hidden', !!mostrada);
+
+  // "Próximos eventos": los tres siguientes que no estén ya en la placa
+  const siguientes = [...document.querySelectorAll<HTMLElement>('[data-sig]')].filter((s) => s.dataset.id !== mostrada?.dataset.id);
+  document.querySelectorAll<HTMLElement>('[data-sig]').forEach((s) => (s.hidden = true));
+  siguientes.slice(0, 3).forEach((s) => (s.hidden = false));
+  if (!siguientes.length) document.querySelector('[data-despues]')?.remove();
+  // Una feria que ya empezó dice "En fiesta ahora" en lugar de sus fechas
+  siguientes
+    .filter((s) => s.dataset.tipo === 'feria' && Date.parse(s.dataset.inicio ?? '') <= ahora())
+    .forEach((s) => {
+      const fecha = s.querySelector<HTMLElement>('[data-sig-fecha]');
+      if (fecha) fecha.textContent = 'En fiesta ahora';
+    });
+
+  if (placa) {
+    const inicio = Date.parse(placa.dataset.inicio ?? '');
+    const celdas = Object.fromEntries(
+      [...placa.querySelectorAll<HTMLElement>('[data-unidad]')].map((c) => [c.dataset.unidad, c]),
+    );
+    const estado = placa.querySelector<HTMLElement>('[data-estado]');
+    const dos = (n: number) => String(n).padStart(2, '0');
+
+    // Cada dígito que cambia cae con un golpe corto
+    const poner = (clave: string, valor: string) => {
+      const d = celdas[clave]?.querySelector<HTMLElement>('[data-digito]');
+      if (!d || d.textContent === valor) return;
+      const primera = d.textContent === '--';
+      d.textContent = valor;
+      if (primera) return;
+      d.animate(
+        sinMovimiento
+          ? [{ opacity: 0.35 }, { opacity: 1 }]
+          : [{ transform: 'translateY(-45%)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 380, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+      );
+    };
+
+    const pintar = () => {
+      const resta = Math.max(0, inicio - ahora());
+      const s = Math.floor(resta / 1000);
+      poner('d', dos(Math.floor(s / 86400)));
+      poner('h', dos(Math.floor((s % 86400) / 3600)));
+      poner('m', dos(Math.floor((s % 3600) / 60)));
+      poner('s', dos(s % 60));
+      if (resta === 0 && estado) estado.textContent = '¡ya empezó!';
+      return resta > 0;
+    };
+    if (pintar()) {
+      const reloj = setInterval(() => pintar() || clearInterval(reloj), 1000);
+    }
+  }
+
+  // 3. Paginado: se muestran 5 jaripeos y "Ver más" agrega otros 5
+  const POR_PAGINA = 5;
+  let limite = POR_PAGINA;
+  const verMasCaja = document.querySelector<HTMLElement>('[data-ver-mas-caja]');
+  const verMasCuenta = document.querySelector<HTMLElement>('[data-ver-mas-cuenta]');
+  const paginar = () => {
+    const grupos = [...document.querySelectorAll<HTMLElement>('[data-grupo]')].filter((g) => !g.hidden);
+    let n = 0;
+    let total = 0;
+    grupos.forEach((g) => {
+      let visiblesEnGrupo = 0;
+      g.querySelectorAll<HTMLElement>('[data-evento]').forEach((ev) => {
+        total++;
+        const mostrar = n < limite;
+        ev.classList.toggle('pag-oculto', !mostrar);
+        if (mostrar) {
+          n++;
+          visiblesEnGrupo++;
+        }
+      });
+      g.classList.toggle('pag-oculto', visiblesEnGrupo === 0);
+    });
+    const restantes = total - n;
+    if (verMasCaja) verMasCaja.hidden = restantes <= 0;
+    if (verMasCuenta) verMasCuenta.textContent = restantes === 1 ? 'Falta 1 jaripeo por ver' : `Faltan ${restantes} jaripeos por ver`;
+  };
+  document.querySelector('[data-ver-mas]')?.addEventListener('click', () => {
+    const antes = [...document.querySelectorAll<HTMLElement>('[data-evento].pag-oculto')];
+    limite += POR_PAGINA;
+    paginar();
+    // Lo que aparece se muestra de inmediato, sin esperar al scroll
+    antes.filter((el) => !el.classList.contains('pag-oculto')).forEach((el) => el.classList.add('revelado'));
+    document.querySelectorAll('[data-grupo]:not(.pag-oculto) [data-revela]').forEach((el) => el.classList.add('revelado'));
+  });
+  // Si un enlace lleva a un jaripeo que está "en la página siguiente", se muestra completo
+  const asegurarVisible = (id: string) => {
+    const destino = document.getElementById(id);
+    if (!destino?.matches('[data-evento]')) return;
+    const grupo = destino.closest<HTMLElement>('[data-grupo]');
+    if (grupo?.hidden) document.querySelector<HTMLButtonElement>('.filtro[data-mes="todos"]')?.click();
+    if (destino.classList.contains('pag-oculto')) {
+      limite = Infinity;
+      paginar();
+    }
+    destino.classList.add('revelado');
+  };
+  document.addEventListener('click', (ev) => {
+    const a = (ev.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
+    if (!a || a.pathname !== location.pathname) return;
+    asegurarVisible(decodeURIComponent(a.hash.slice(1)));
+  });
+  if (location.hash) asegurarVisible(decodeURIComponent(location.hash.slice(1)));
+  paginar();
+
+  // 4. Filtro por mes
+  const filtros = [...document.querySelectorAll<HTMLButtonElement>('.filtro')];
+  filtros.forEach((b) =>
+    b.addEventListener('click', () => {
+      const mes = b.dataset.mes;
+      const aplicar = () => {
+        filtros.forEach((f) => f.setAttribute('aria-pressed', String(f === b)));
+        document.querySelectorAll<HTMLElement>('[data-grupo]').forEach((g) => {
+          g.hidden = mes !== 'todos' && g.dataset.grupo !== mes;
+          if (!g.hidden) g.querySelectorAll('[data-revela]').forEach((el) => el.classList.add('revelado'));
+        });
+        limite = POR_PAGINA;
+        paginar();
+      };
+      // Transición suave donde el navegador la soporte
+      if (document.startViewTransition && !sinMovimiento) document.startViewTransition(aplicar);
+      else aplicar();
+    }),
+  );
+
+  // 5. Los fierros se calientan una vez al entrar en pantalla, uno tras otro
+  const vistos = new IntersectionObserver(
+    (entradas) => {
+      entradas
+        .filter((en) => en.isIntersecting)
+        .forEach((en, i) => {
+          const el = en.target as HTMLElement;
+          el.style.setProperty('--retraso', `${Math.min(i, 5) * 110}ms`);
+          el.classList.add('en-vista');
+          // El pulso corre una sola vez; si se quedara la clase, volvería a correr al quitar el hover
+          if (el.classList.contains('calienta')) {
+            el.addEventListener('animationend', () => el.classList.remove('en-vista'), { once: true });
+          }
+          vistos.unobserve(el);
+        });
+    },
+    { rootMargin: '0px 0px -12% 0px' },
+  );
+  document.querySelectorAll('.calienta, .avivar').forEach((el) => vistos.observe(el));
+
+  // 6. Entradas sutiles al bajar: lo que entra junto aparece en cascada corta
+  if (document.documentElement.classList.contains('js-anima')) {
+    const revelar = new IntersectionObserver(
+      (entradas) => {
+        entradas
+          .filter((en) => en.isIntersecting)
+          .forEach((en, i) => {
+            const el = en.target as HTMLElement;
+            el.style.setProperty('--retraso', `${Math.min(i, 4) * 80}ms`);
+            el.classList.add('revelado');
+            el.addEventListener('transitionend', () => el.style.removeProperty('--retraso'), { once: true });
+            revelar.unobserve(el);
+          });
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    );
+    document.querySelectorAll('[data-revela]').forEach((el) => revelar.observe(el));
+  }
+</script>

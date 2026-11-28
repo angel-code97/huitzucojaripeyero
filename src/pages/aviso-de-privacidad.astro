@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITIO, whatsappUrl } from '../config';
+
+const actualizado = '27 de noviembre de 2026';
+const contacto = whatsappUrl('Hola, tengo una solicitud sobre mis datos personales (aviso de privacidad).');
+---
+<Base titulo={`Aviso de privacidad | ${SITIO.nombre}`} descripcion={`Cómo ${SITIO.nombre} usa la información de quienes visitan este sitio.`}>
+  <Header />
+  <main id="contenido" class="mx-auto max-w-[84rem] px-4 pb-24 pt-12 sm:px-6 lg:px-10 lg:pt-16">
+    <h1 class="text-[clamp(3rem,8vw,5.5rem)] font-black uppercase">Aviso de <span class="text-rojo">privacidad</span></h1>
+    <p class="mt-4 text-humo">Última actualización: {actualizado}</p>
+
+    <div class="aviso mt-12 max-w-[68ch]">
+      <h2>Quién es responsable</h2>
+      <p>
+        <strong>{SITIO.nombre}</strong>, página de difusión de jaripeos y ferias tradicionales de Huitzuco, Guerrero, y la región, es
+        responsable del uso de la información que se describe en este aviso. Puedes contactarnos por{' '}
+        <a href={contacto} target="_blank" rel="noopener">WhatsApp</a> o en nuestra{' '}
+        <a href={SITIO.facebook} target="_blank" rel="noopener">página de Facebook</a>.
+      </p>
+
+      <h2>Qué información se obtiene</h2>
+      <p>Este sitio <strong>no tiene formularios ni cuentas de usuario</strong>, y no te pide tu nombre, correo ni teléfono. La información se obtiene de dos formas:</p>
+      <ul>
+        <li>
+          <strong>Datos de navegación, de forma automática y anónima:</strong> páginas que visitas, botones que tocas, tiempo en el sitio,
+          tipo de dispositivo y navegador, ciudad o región aproximada y el sitio desde el que llegaste (por ejemplo, Facebook o WhatsApp).
+        </li>
+        <li>
+          <strong>Datos que tú decides compartir:</strong> si nos escribes por WhatsApp para anunciar un evento o cotizar un flyer, recibimos
+          tu número y lo que nos mandes en esa conversación (datos del evento, imágenes, etc.).
+        </li>
+      </ul>
+
+      <h2>Para qué se usa</h2>
+      <ul>
+        <li>Saber cuántas personas visitan el sitio y qué secciones les interesan, para mejorarlo.</li>
+        <li>Detectar errores o partes de la página que sean difíciles de usar.</li>
+        <li>Responder tus mensajes, cotizar y publicar los eventos o flyers que nos solicites.</li>
+      </ul>
+      <p>No vendemos ni rentamos tu información, y no la usamos para enviarte publicidad.</p>
+
+      <h2>Herramientas de medición</h2>
+      <p>Para los datos de navegación usamos dos servicios de terceros:</p>
+      <ul>
+        <li>
+          <strong>Umami</strong> (umami.is): cuenta visitas y clics de forma anónima y <strong>sin usar cookies</strong>.
+        </li>
+        <li>
+          <strong>Microsoft Clarity</strong> (clarity.microsoft.com): genera mapas de calor y grabaciones anónimas de cómo se usa la página
+          (movimientos, toques y desplazamiento). Usa cookies y oculta automáticamente la información sensible. Puedes consultar su
+          información en <a href="https://privacy.microsoft.com/es-mx/privacystatement" target="_blank" rel="noopener">la declaración de privacidad de Microsoft</a>.
+        </li>
+      </ul>
+      <p>
+        Si no quieres que se registre tu visita, puedes bloquear las cookies desde la configuración de tu navegador, usar el modo
+        de navegación privada o un bloqueador de rastreo. El sitio seguirá funcionando normalmente.
+      </p>
+
+      <h2>Enlaces a otros sitios</h2>
+      <p>
+        Este sitio tiene enlaces a Facebook, WhatsApp y Google Maps. Al abrirlos, se aplican los avisos de privacidad de esos
+        servicios, no este.
+      </p>
+
+      <h2>Tus derechos</h2>
+      <p>
+        Puedes pedirnos en cualquier momento <strong>acceder</strong> a los datos que tengamos tuyos, <strong>corregirlos</strong>,
+        <strong>eliminarlos</strong> u <strong>oponerte</strong> a su uso (derechos ARCO), así como retirar tu consentimiento. Escríbenos
+        por <a href={contacto} target="_blank" rel="noopener">WhatsApp</a> indicando qué necesitas y te responderemos a la brevedad.
+      </p>
+
+      <h2>Cambios a este aviso</h2>
+      <p>Si este aviso cambia, publicaremos la nueva versión en esta misma página con su fecha de actualización.</p>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .aviso :global(h2) {
+    margin-top: 3rem;
+    font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+  .aviso :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .aviso :global(p),
+  .aviso :global(ul) {
+    margin-top: 1rem;
+    line-height: 1.65;
+  }
+  .aviso :global(ul) {
+    padding-left: 1.25rem;
+    list-style: square;
+  }
+  .aviso :global(li) {
+    margin-top: 0.6rem;
+  }
+  .aviso :global(li::marker) {
+    color: var(--color-rojo);
+  }
+  .aviso :global(a) {
+    color: var(--color-naranja);
+    text-decoration: underline;
+  }
+  .aviso :global(a:hover) {
+    color: var(--color-ceniza);
+  }
+</style>

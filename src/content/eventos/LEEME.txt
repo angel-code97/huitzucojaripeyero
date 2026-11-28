@@ -1,0 +1,13 @@
+Cada archivo .md de esta carpeta es un jaripeo. Crea uno nuevo por evento con esta plantilla.
+
+Plantilla:
+---
+titulo: "Gran Jaripeo de Feria"
+fecha: 2027-03-14        # año-mes-día
+hora: "17:00"            # formato 24 h (opcional: si no la sabes, borra la línea)
+lugar: "Lienzo charro, Huitzuco"
+flyer: ./flyers/feria.jpg  # opcional; sin flyer se muestra uno genérico
+destacado: false         # true lo resalta en la cartelera
+---
+
+Los eventos pasados se ocultan solos al terminar su día.

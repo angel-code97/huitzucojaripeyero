@@ -1,0 +1,54 @@
+---
+import Fierro from './Fierro.astro';
+import Icono from './Icono.astro';
+import { CREDITO, SITIO, VIDEOS_URL, whatsappUrl } from '../config';
+
+const redes = [
+  { href: SITIO.facebook, texto: 'Facebook', icono: 'facebook' as const },
+  { href: VIDEOS_URL, texto: 'Videos', icono: 'play' as const },
+  { href: whatsappUrl('¡Hola, Huitzuco Jaripeyero!'), texto: 'WhatsApp', icono: 'whatsapp' as const },
+];
+const anio = new Date().getFullYear();
+---
+<footer class="border-t-[length:var(--trazo)] border-ceniza/15">
+  <div class="mx-auto max-w-[84rem] px-4 pb-10 pt-16 sm:px-6 lg:px-10">
+    <div class="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
+      <a href="/" data-revela class="flex items-center gap-5 no-underline" aria-label={`${SITIO.nombre}, inicio`}>
+        <Fierro class="w-20 text-rojo sm:w-24" />
+        <span class="font-display text-[clamp(2.8rem,7vw,4.5rem)] font-black uppercase leading-[0.82]">Huitzuco<br /><span class="text-rojo">Jaripeyero</span></span>
+      </a>
+
+      <ul data-revela class="flex flex-wrap gap-3" aria-label="Redes">
+        {redes.map((r) => (
+          <li>
+            <a href={r.href} target="_blank" rel="noopener" data-medir={`Footer: ${r.texto}`} class="btn btn-linea">
+              <Icono nombre={r.icono} class="size-5" />
+              {r.texto}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="mt-14 flex flex-col gap-4 border-t-[length:var(--trazo)] border-ceniza/15 pt-6 text-sm text-humo sm:flex-row sm:items-center sm:justify-between">
+      <div class="space-y-1.5">
+        <p>© {anio} {SITIO.nombre}. Jaripeo ranchero de Huitzuco, Guerrero, y la región.</p>
+        <p>
+          {CREDITO.texto}:{' '}
+          {CREDITO.url ? (
+            <a href={CREDITO.url} target="_blank" rel="noopener" data-medir="Crédito: Kodex Studio" class="font-display text-base font-extrabold uppercase tracking-wide text-ceniza no-underline hover:text-naranja">{CREDITO.nombre}</a>
+          ) : (
+            <span class="font-display text-base font-extrabold uppercase tracking-wide text-ceniza">{CREDITO.nombre}</span>
+          )}
+        </p>
+      </div>
+      <nav aria-label="Pie de página" class="flex flex-wrap gap-x-6 gap-y-2">
+        <a href="/#jaripeos" class="hover:text-naranja">Próximos jaripeos</a>
+        <a href="/#ferias" class="hover:text-naranja">Ferias</a>
+        {/* <a href="/#flyers" class="hover:text-naranja">Diseño de flyers</a> */}
+        <a href="/#anuncia" class="hover:text-naranja">Anuncia tu evento</a>
+        <a href="/aviso-de-privacidad/" class="hover:text-naranja">Aviso de privacidad</a>
+      </nav>
+    </div>
+  </div>
+</footer>

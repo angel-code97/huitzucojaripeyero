@@ -1,0 +1,23 @@
+---
+// Fierro "HJ con mecedora": la marca de la página, dibujada con un solo trazo.
+interface Props {
+  class?: string;
+  titulo?: string;
+}
+const { class: clase = '', titulo } = Astro.props;
+---
+<svg
+  viewBox="0 0 100 112"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="8"
+  stroke-linecap="square"
+  stroke-linejoin="miter"
+  class={clase}
+  role={titulo ? 'img' : undefined}
+  aria-label={titulo}
+  aria-hidden={titulo ? undefined : 'true'}
+>
+  <path pathLength="1" d="M24 14V70M24 42H64M64 14V70A13 13 0 0 1 38 70" />
+  <path pathLength="1" d="M12 92Q50 110 88 92" />
+</svg>

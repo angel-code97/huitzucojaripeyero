@@ -1,0 +1,226 @@
+---
+import { getCollection } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Icono from '../../components/Icono.astro';
+import Fierro from '../../components/Fierro.astro';
+import { whatsappUrl } from '../../config';
+import { enriquecerFeria, eventosDeFeria } from '../../lib/fechas';
+import fotoGenerica from '../../assets/fotos/toro-reparando.jpg';
+
+export async function getStaticPaths() {
+  return (await getCollection('ferias')).map((entrada) => ({ params: { id: entrada.id }, props: { entrada } }));
+}
+
+const f = enriquecerFeria(Astro.props.entrada);
+const jaripeos = await eventosDeFeria(f.id);
+
+// Los flyers se toman solos de src/assets/ferias/<nombre-del-archivo-de-la-feria>/ (ver LEEME.txt)
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../../assets/ferias/*/*.{jpg,jpeg,png,webp}', { eager: true });
+const flyers = await Promise.all(
+  Object.entries(archivos)
+    .filter(([ruta]) => ruta.split('/').at(-2) === f.id)
+    .sort(([a], [b]) => a.localeCompare(b, 'es', { numeric: true }))
+    .map(async ([ruta, m]) => {
+      const nombre = ruta.split('/').pop()!.replace(/\.[^.]+$/, '').replace(/^\d+[-_ ]*/, '').replace(/[-_]+/g, ' ');
+      const grande = await getImage({ src: m.default, width: Math.min(1600, m.default.width) });
+      return { src: m.default, grande: grande.src, alt: `Flyer de ${f.nombreCorto}: ${nombre}` };
+    }),
+);
+// Espacios para los flyers que todavía no llegan
+const pendientes = Math.max(0, (f.flyersEsperados ?? 4) - flyers.length);
+
+const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.lugar)}`;
+const compartir = whatsappUrl(`${f.nombre} — ${f.rangoLargo}, ${f.lugar}. Flyers y programa: ${new URL(Astro.url.pathname, Astro.site)}`);
+---
+<Base
+  titulo={`${f.nombre} | Huitzuco Jaripeyero`}
+  descripcion={`${f.nombre}${f.enHonor ? `, ${f.enHonor.toLowerCase()}` : ''}. ${f.rangoLargo} en ${f.lugar}. Flyers, jaripeos y programa.`}
+>
+  <Header />
+  <main id="contenido">
+    <section class="relative overflow-hidden" aria-labelledby="titulo-feria" data-feria data-inicio={f.inicioISO} data-fin={f.finISO} data-dias={f.dias}>
+      <div class="feria-foto pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[60%]" aria-hidden="true">
+        <Image src={f.imagen ?? fotoGenerica} alt="" widths={[640, 1000, 1400]} sizes="(min-width: 1024px) 60vw, 100vw" class="h-full w-full object-cover object-[45%_38%]" loading="eager" />
+      </div>
+      <div class="relative mx-auto max-w-[84rem] px-4 pb-14 pt-8 sm:px-6 lg:px-10 lg:pb-20 lg:pt-12">
+        <a href="/#ferias" class="inline-flex min-h-11 items-center gap-2 font-display text-lg font-extrabold uppercase tracking-wide text-humo no-underline hover:text-naranja">
+          <Icono nombre="flecha" class="size-5 rotate-180" />
+          Ferias tradicionales
+        </a>
+
+        <div class="mt-8 grid gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end lg:gap-12">
+          <p class="sello flex w-fit min-w-[9rem] flex-col items-center px-4 py-4 text-center font-display font-extrabold uppercase leading-none sm:min-w-[12rem]" aria-label={f.rangoLargo}>
+            {f.sello.cruzaMes ? (
+              <>
+                <span class="text-[2.6rem] font-black leading-[0.95] tabular-nums sm:text-[3.6rem]">{f.sello.arriba}</span>
+                <span class="my-1 text-base tracking-[0.2em] text-humo">al</span>
+                <span class="text-[2.6rem] font-black leading-[0.95] tabular-nums sm:text-[3.6rem]">{f.sello.abajo}</span>
+              </>
+            ) : (
+              <>
+                <span class="text-[3.6rem] font-black leading-[0.9] tabular-nums sm:text-[5.2rem]">{f.sello.arriba}</span>
+                <span class="mt-1 text-2xl tracking-wide">{f.sello.abajo}</span>
+              </>
+            )}
+          </p>
+          <div>
+            <p class="font-display text-xl font-extrabold uppercase tracking-wide text-naranja" data-estado-feria>{f.dias} días de fiesta</p>
+            <h1 id="titulo-feria" class="mt-2 text-[clamp(3rem,8vw,6rem)] font-black uppercase">{f.nombre}</h1>
+            {f.enHonor && <p class="mt-3 text-[1.3rem] font-medium">{f.enHonor}</p>}
+          </div>
+        </div>
+
+        <ul class="mt-8 flex flex-col gap-2 text-[1.05rem] sm:flex-row sm:flex-wrap sm:gap-x-8">
+          <li class="flex items-center gap-2"><Icono nombre="lugar" class="size-5 shrink-0 text-naranja" />{f.lugar}</li>
+          <li class="flex items-center gap-2"><Icono nombre="hora" class="size-5 shrink-0 text-naranja" />{f.rangoLargo}</li>
+        </ul>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={mapa} target="_blank" rel="noopener" data-medir={`Feria: cómo llegar – ${f.nombreCorto}`} class="btn btn-rojo">
+            <Icono nombre="lugar" class="size-5" />
+            Cómo llegar
+          </a>
+          <a href={compartir} target="_blank" rel="noopener" data-medir={`WhatsApp: compartir feria – ${f.nombreCorto}`} class="btn btn-linea">
+            <Icono nombre="whatsapp" class="size-5" />
+            Compartir la feria
+          </a>
+        </div>
+      </div>
+    </section>
+
+    {(f.actividades ?? []).length > 0 && (
+      <section class="border-t-[length:var(--trazo)] border-ceniza/15" aria-labelledby="titulo-actividades">
+        <div class="mx-auto max-w-[84rem] px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
+          <h2 id="titulo-actividades" class="text-[clamp(2.8rem,7vw,4.5rem)] font-black uppercase">Lo que trae <span class="text-rojo">la feria</span></h2>
+          <ul class="mt-8 grid gap-0 border-t-[length:var(--trazo)] border-ceniza sm:grid-cols-2">
+            {f.actividades.map((a) => (
+              <li class="flex items-center gap-4 border-b-[length:var(--trazo)] border-ceniza/15 py-5 sm:pr-8">
+                <Fierro class="h-9 w-8 shrink-0 text-rojo" />
+                <span class="font-display text-[clamp(1.5rem,2.6vw,2rem)] font-black uppercase leading-[0.95]">{a}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    <section class="border-t-[length:var(--trazo)] border-ceniza/15" aria-labelledby="titulo-flyers-feria">
+      <div class="mx-auto max-w-[84rem] px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
+        <h2 id="titulo-flyers-feria" class="text-[clamp(2.8rem,7vw,4.5rem)] font-black uppercase">Flyers <span class="text-rojo">de la feria</span></h2>
+        {flyers.length > 0 && <p class="mt-3 text-humo">Toca un flyer para verlo en grande.</p>}
+
+        <ul class="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          {flyers.map((fl, i) => (
+            <li class="flyer-feria">
+              <a href={fl.grande} data-medir={`Feria: abrir flyer – ${f.nombreCorto}`} class="block overflow-hidden border-[length:var(--trazo)] border-ceniza bg-cuero" data-visor="feria" aria-label={`Ver en grande: ${fl.alt}`}>
+                <Image src={fl.src} alt={fl.alt} widths={[300, 480, 720]} sizes="(min-width: 1024px) 22vw, 46vw" class="aspect-[4/5] w-full object-cover" loading="lazy" />
+              </a>
+            </li>
+          ))}
+          {Array.from({ length: pendientes }, (_, i) => (
+            <li>
+              <div class="flex aspect-[4/5] flex-col items-center justify-center gap-4 border-[length:var(--trazo)] border-dashed border-ceniza/30 bg-cuero p-4 text-center">
+                <Fierro class="w-[34%] text-ceniza/25" />
+                <p class="font-display text-xl font-extrabold uppercase leading-tight text-humo sm:text-2xl">Flyer próximamente</p>
+                {import.meta.env.DEV && (
+                  <p class="text-xs text-humo">Espacio {flyers.length + i + 1}: pon la imagen en<br />src/assets/ferias/{f.id}/</p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    {jaripeos.length > 0 && (
+      <section class="border-t-[length:var(--trazo)] border-ceniza/15" aria-labelledby="titulo-jaripeos-feria">
+        <div class="mx-auto max-w-[84rem] px-4 py-16 sm:px-6 lg:px-10 lg:py-20">
+          <h2 id="titulo-jaripeos-feria" class="text-[clamp(2.8rem,7vw,4.5rem)] font-black uppercase">Jaripeos <span class="text-rojo">de la feria</span></h2>
+          <ol class="mt-8 divide-y-[length:var(--trazo)] divide-ceniza/15 border-t-[length:var(--trazo)] border-ceniza">
+            {jaripeos.map((e) => (
+              <li class="registro" data-evento data-fin={e.fin}>
+                <a href={`/#${e.id}`} class="grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-5 py-5 no-underline sm:grid-cols-[7rem_minmax(0,1fr)]">
+                  <span class="sello flex flex-col items-center py-2 text-center font-display font-extrabold uppercase leading-none">
+                    <span class="text-base">{e.diaSemanaCorto}</span>
+                    <span class="text-[3rem] font-black leading-[0.85] sm:text-[4rem]">{e.dia}</span>
+                    <span class="text-base">{e.mesCorto}</span>
+                  </span>
+                  <span>
+                    <span class="block font-display text-[clamp(1.6rem,3vw,2.3rem)] font-black uppercase leading-[0.95] text-ceniza">{e.titulo}</span>
+                    <span class="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-ceniza">
+                      <span class="flex items-center gap-2"><Icono nombre="lugar" class="size-[1.1rem] text-naranja" />{e.lugar}</span>
+                      <span class="flex items-center gap-2"><Icono nombre="hora" class="size-[1.1rem] text-naranja" />{e.hora12}</span>
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )}
+  </main>
+  <Footer />
+
+</Base>
+
+<style>
+  .feria-foto img {
+    filter: grayscale(1) contrast(1.15) brightness(0.8);
+    opacity: 0.3;
+    mask-image: linear-gradient(to right, transparent 0%, #000 55%), linear-gradient(to top, transparent 0%, #000 35%);
+    mask-composite: intersect;
+  }
+  @media (max-width: 1023px) {
+    .feria-foto img {
+      opacity: 0.18;
+      mask-image: linear-gradient(to top, transparent 10%, #000 70%);
+    }
+  }
+  .flyer-feria a {
+    transition: border-color 0.4s var(--ease-hierro);
+  }
+  .flyer-feria a:hover,
+  .flyer-feria a:focus-visible {
+    border-color: var(--color-naranja);
+  }
+  .flyer-feria img {
+    transition: transform 0.7s var(--ease-hierro);
+  }
+  .flyer-feria a:hover img {
+    transform: scale(1.03);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flyer-feria a:hover img { transform: none; }
+  }
+</style>
+
+<script>
+  // Estado de la feria: cuánto falta o en qué día va
+  const DIA = 86400000;
+  const feria = document.querySelector<HTMLElement>('[data-feria]');
+  const estado = feria?.querySelector<HTMLElement>('[data-estado-feria]');
+  if (feria && estado) {
+    const inicio = Date.parse(feria.dataset.inicio ?? '');
+    const fin = Date.parse(feria.dataset.fin ?? '');
+    const dias = Number(feria.dataset.dias);
+    const ahora = Date.now();
+    if (ahora > fin) estado.textContent = 'Esta feria ya terminó';
+    else if (ahora < inicio) {
+      const faltan = Math.ceil((inicio - ahora) / DIA);
+      estado.textContent = faltan === 1 ? '¡Mañana empieza!' : `Faltan ${faltan} días`;
+    } else {
+      estado.textContent = `¡En fiesta! Día ${Math.min(dias, Math.floor((ahora - inicio) / DIA) + 1)} de ${dias}`;
+      estado.classList.replace('text-naranja', 'text-rojo');
+    }
+  }
+  document.querySelectorAll<HTMLElement>('[data-evento]').forEach((el) => {
+    if (Date.parse(el.dataset.fin ?? '') < Date.now()) el.remove();
+  });
+
+</script>

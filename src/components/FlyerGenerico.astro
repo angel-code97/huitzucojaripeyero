@@ -1,0 +1,32 @@
+---
+// Se muestra cuando un evento no tiene flyer: la fecha marcada a fuego es lo que lo distingue.
+import Fierro from './Fierro.astro';
+
+interface Props {
+  titulo: string;
+  dia?: string;
+  mes?: string;
+  class?: string;
+}
+const { titulo, dia, mes, class: clase = '' } = Astro.props;
+---
+<div
+  role="img"
+  aria-label={`Cartel genérico de ${titulo}`}
+  class:list={['@container relative flex aspect-[4/5] flex-col items-center justify-between overflow-hidden bg-brasa px-[10%] py-[11%] text-center', clase]}
+>
+  <span class="flex items-center gap-[4cqi] font-display text-[6.5cqi] font-extrabold uppercase leading-none tracking-[0.1em] text-naranja">
+    <Fierro class="w-[13cqi] text-rojo" />
+    Jaripeyero
+  </span>
+  {dia ? (
+    <span class="font-display font-black uppercase leading-[0.8] text-ceniza">
+      <span class="block text-[44cqi] tabular-nums">{dia}</span>
+      <span class="block text-[15cqi] text-rojo">{mes}</span>
+    </span>
+  ) : (
+    <Fierro class="w-[46%] text-rojo" />
+  )}
+  <span class="font-display text-[7.5cqi] font-extrabold uppercase leading-none tracking-[0.12em] text-humo">Cartel próximamente</span>
+  <span class="pointer-events-none absolute inset-[5%] border-[length:var(--trazo)] border-ceniza/25"></span>
+</div>

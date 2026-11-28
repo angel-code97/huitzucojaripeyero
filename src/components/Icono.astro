@@ -1,0 +1,32 @@
+---
+import { siFacebook, siWhatsapp } from 'simple-icons';
+
+interface Props {
+  nombre: 'facebook' | 'whatsapp' | 'lugar' | 'hora' | 'flecha' | 'play' | 'compartir';
+  class?: string;
+}
+const { nombre, class: clase = 'size-5' } = Astro.props;
+const marcas = { facebook: siFacebook.path, whatsapp: siWhatsapp.path } as const;
+---
+{nombre === 'facebook' || nombre === 'whatsapp' ? (
+  <svg viewBox="0 0 24 24" fill="currentColor" class={clase} aria-hidden="true">
+    <path d={marcas[nombre]} />
+  </svg>
+) : (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.25"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+    class={clase}
+    aria-hidden="true"
+  >
+    {nombre === 'lugar' && <><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></>}
+    {nombre === 'hora' && <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /></>}
+    {nombre === 'flecha' && <path class="icono-flecha" d="M4 12h15M13 6l6 6-6 6" />}
+    {nombre === 'play' && <path d="M7 4.5v15L19 12 7 4.5Z" />}
+    {nombre === 'compartir' && <><path d="M12 3v12M7 8l5-5 5 5" /><path d="M5 13v8h14v-8" /></>}
+  </svg>
+)}

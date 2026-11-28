@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import FlyerGenerico from './FlyerGenerico.astro';
+import type { Evento } from '../lib/fechas';
+
+interface Props {
+  evento: Evento;
+  ancho: number;
+  class?: string;
+  prioridad?: boolean;
+  // Grupo del visor: los flyers del mismo grupo se recorren con flechas
+  grupo?: string;
+}
+const { evento, ancho, class: clase = '', prioridad = false, grupo = 'jaripeos' } = Astro.props;
+---
+{evento.flyer ? (
+  <a
+    href={evento.flyer.src}
+    data-visor={grupo}
+    data-medir={`Cartelera: abrir flyer – ${evento.titulo}`}
+    class:list={['flyer-cartel relative block overflow-hidden bg-negro', clase]}
+    aria-label={`Ver en grande el flyer de ${evento.titulo}`}
+  >
+    {/* En celular el flyer va completo y grande; los lados se rellenan con el mismo flyer desenfocado */}
+    <Image src={evento.flyer} alt="" aria-hidden="true" width={ancho} widths={[ancho, ancho * 2]} class="fondo-cartel absolute inset-0 h-full w-full object-cover" loading="lazy" />
+    <Image
+      src={evento.flyer}
+      alt={`Flyer de ${evento.titulo}`}
+      width={ancho}
+      widths={[ancho, ancho * 2, 720]}
+      sizes="(min-width: 1024px) 18rem, (min-width: 640px) 14rem, 92vw"
+      class="relative mx-auto h-[clamp(26rem,118vw,34rem)] w-auto max-w-full object-contain sm:h-[19rem] lg:h-[24rem]"
+      loading={prioridad ? 'eager' : 'lazy'}
+      fetchpriority={prioridad ? 'high' : undefined}
+    />
+  </a>
+) : (
+  <FlyerGenerico titulo={evento.titulo} dia={evento.dia} mes={evento.mesCorto} class={clase} />
+)}
+
+<style>
+  .fondo-cartel {
+    filter: blur(22px) brightness(0.45) saturate(1.2);
+    transform: scale(1.2);
+  }
+</style>
