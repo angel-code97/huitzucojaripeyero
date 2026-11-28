@@ -33,12 +33,22 @@ const flyers = await Promise.all(
 // Espacios para los flyers que todavía no llegan
 const pendientes = Math.max(0, (f.flyersEsperados ?? 4) - flyers.length);
 
+// Vista previa al compartir la feria: su primer flyer (o la imagen general si aún no hay)
+const primerFlyer = flyers[0]?.src;
+const vistaPrevia = primerFlyer
+  ? await getImage({ src: primerFlyer, width: Math.min(1080, primerFlyer.width), format: 'jpg' })
+  : undefined;
+const imagenCompartir = vistaPrevia
+  ? { src: vistaPrevia.src, ancho: Number(vistaPrevia.attributes.width), alto: Number(vistaPrevia.attributes.height) }
+  : undefined;
+
 const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.lugar)}`;
 const compartir = whatsappUrl(`${f.nombre} — ${f.rangoLargo}, ${f.lugar}. Flyers y programa: ${new URL(Astro.url.pathname, Astro.site)}`);
 ---
 <Base
   titulo={`${f.nombre} | Huitzuco Jaripeyero`}
   descripcion={`${f.nombre}${f.enHonor ? `, ${f.enHonor.toLowerCase()}` : ''}. ${f.rangoLargo} en ${f.lugar}. Flyers, jaripeos y programa.`}
+  imagen={imagenCompartir}
 >
   <Header />
   <main id="contenido">
