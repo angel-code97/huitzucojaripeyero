@@ -74,5 +74,25 @@ const urlImagen = new URL(imagen.src, Astro.site);
     <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-rojo focus:px-4 focus:py-3 focus:text-ceniza">Saltar al contenido</a>
     <slot />
     <Visor />
+    <script>
+      // Entradas sutiles al bajar en todas las páginas: lo que entra junto aparece en cascada corta
+      if (document.documentElement.classList.contains('js-anima')) {
+        const revelar = new IntersectionObserver(
+          (entradas) => {
+            entradas
+              .filter((en) => en.isIntersecting)
+              .forEach((en, i) => {
+                const el = en.target as HTMLElement;
+                el.style.setProperty('--retraso', `${Math.min(i, 4) * 80}ms`);
+                el.classList.add('revelado');
+                el.addEventListener('transitionend', () => el.style.removeProperty('--retraso'), { once: true });
+                revelar.unobserve(el);
+              });
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        document.querySelectorAll('[data-revela]').forEach((el) => revelar.observe(el));
+      }
+    </script>
   </body>
 </html>

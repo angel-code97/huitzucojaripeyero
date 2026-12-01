@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import Flyer from './Flyer.astro';
 import toroCafe from '../assets/fotos/toro-cafe.jpg';
 import Icono from './Icono.astro';
-import { SITIO, VIDEOS_URL, whatsappUrl } from '../config';
+import { SITIO, VIDEOS_URL, compartirWhatsappUrl } from '../config';
 import { urlFeria, type Evento, type Feria, type Proximo } from '../lib/fechas';
 
 interface Props {
@@ -146,7 +146,7 @@ const unidades = [
             </a>
             <a
               data-medir={`WhatsApp: compartir jaripeo – ${e.titulo}`}
-              href={whatsappUrl(`${e.titulo} — ${e.diaSemana} ${e.dia} de ${e.mes.toLowerCase()}, ${e.hora12}, ${e.lugar}. Visto en Huitzuco Jaripeyero.`)}
+              href={compartirWhatsappUrl(`${e.titulo} — ${e.diaSemana} ${e.dia} de ${e.mes.toLowerCase()}, ${e.hora12}, ${e.lugar}. Visto en Huitzuco Jaripeyero: ${Astro.site}`)}
               target="_blank"
               rel="noopener"
               class="flex min-h-13 items-center justify-center gap-2 font-display text-lg font-extrabold uppercase tracking-wide no-underline transition-colors hover:bg-ceniza hover:text-negro"
@@ -206,7 +206,7 @@ const unidades = [
             </a>
             <a
               data-medir={`WhatsApp: compartir feria – ${f.nombreCorto}`}
-              href={whatsappUrl(`${f.nombre} — ${f.rangoLargo}, ${f.lugar}. Flyers y programa: ${new URL(urlFeria(f.id), Astro.site)}`)}
+              href={compartirWhatsappUrl(`${f.nombre} — ${f.rangoLargo}, ${f.lugar}. Flyers y programa: ${new URL(urlFeria(f.id), Astro.site)}`)}
               target="_blank"
               rel="noopener"
               class="flex min-h-13 items-center justify-center border-l-[length:var(--trazo)] border-ceniza px-5 no-underline transition-colors hover:bg-ceniza hover:text-negro"

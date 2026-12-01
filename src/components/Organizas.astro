@@ -2,13 +2,13 @@
 import { Image } from 'astro:assets';
 import Icono from './Icono.astro';
 import plaza from '../assets/fotos/plaza-de-toros-huitzuco.jpg';
-import { SITIO, whatsappUrl } from '../config';
+import { whatsappUrl } from '../config';
 
-const mensaje = '¡Hola! Quiero anunciar un jaripeo en Huitzuco Jaripeyero.\nNombre del evento:\nFecha:\nHora:\nLugar:\nMe interesa: ( ) Solo cartelera web (gratis)  ( ) También publicación en Facebook\n(Te mando el flyer aquí mismo)';
+const mensaje = '¡Hola! Quiero anunciar un jaripeo en Huitzuco Jaripeyero.\nNombre del evento:\nFecha:\nHora:\nLugar:\n(Te mando el flyer aquí mismo)';
 const pasos = [
   { titulo: 'Escríbenos por WhatsApp', texto: 'Con el botón de abajo se abre el chat con un mensaje listo para llenar.' },
   { titulo: 'Manda los datos y el flyer', texto: 'Nombre del jaripeo, fecha, hora, lugar y la imagen del cartel.' },
-  { titulo: 'Sale en la cartelera', texto: 'Lo publicamos en esta página sin costo. La publicación en Facebook se cotiza aparte.' },
+  { titulo: 'Sale en la cartelera', texto: 'Lo publicamos en esta página sin costo.' },
 ];
 ---
 <section id="anuncia" class="relative overflow-hidden bg-rojo text-ceniza" aria-labelledby="titulo-anuncia">
@@ -19,8 +19,7 @@ const pasos = [
     <div class="lg:col-span-6">
       <h2 id="titulo-anuncia" data-revela="titulo" class="text-[clamp(3.5rem,9vw,6rem)] font-black uppercase leading-[1.02]">¿Organizas un <span class="text-negro">jaripeo?</span></h2>
       <p data-revela class="mt-6 max-w-[40ch] text-[1.3rem] font-medium leading-snug">
-        Anúncialo <strong class="font-black text-negro">gratis</strong> en nuestra cartelera web por lanzamiento.
-        ¿Quieres que lo vean nuestros {SITIO.seguidores} seguidores? Pregunta por la publicación en Facebook.
+        Anúncialo <strong class="font-black text-negro">gratis</strong> en nuestra cartelera web.
       </p>
       <a href={whatsappUrl(mensaje)} target="_blank" rel="noopener" data-medir="WhatsApp: anunciar evento" class="btn mt-9 border-negro bg-negro text-ceniza hover:border-ceniza hover:bg-ceniza hover:text-negro">
         <Icono nombre="whatsapp" class="size-6" />

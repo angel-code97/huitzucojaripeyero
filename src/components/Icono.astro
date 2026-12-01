@@ -1,16 +1,17 @@
 ---
-import { siFacebook, siWhatsapp } from 'simple-icons';
+import { siFacebook, siInstagram, siWhatsapp, siYoutube } from 'simple-icons';
 
 interface Props {
-  nombre: 'facebook' | 'whatsapp' | 'lugar' | 'hora' | 'flecha' | 'play' | 'compartir';
+  nombre: 'facebook' | 'instagram' | 'youtube' | 'whatsapp' | 'lugar' | 'hora' | 'flecha' | 'play' | 'compartir';
   class?: string;
 }
 const { nombre, class: clase = 'size-5' } = Astro.props;
-const marcas = { facebook: siFacebook.path, whatsapp: siWhatsapp.path } as const;
+const marcas = { facebook: siFacebook.path, instagram: siInstagram.path, youtube: siYoutube.path, whatsapp: siWhatsapp.path } as const;
+const marca = nombre in marcas ? marcas[nombre as keyof typeof marcas] : null;
 ---
-{nombre === 'facebook' || nombre === 'whatsapp' ? (
+{marca ? (
   <svg viewBox="0 0 24 24" fill="currentColor" class={clase} aria-hidden="true">
-    <path d={marcas[nombre]} />
+    <path d={marca} />
   </svg>
 ) : (
   <svg

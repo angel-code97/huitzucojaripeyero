@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Icono from './Icono.astro';
-import { whatsappUrl } from '../config';
+import { compartirWhatsappUrl } from '../config';
 import { urlFeria, type Evento, type Feria } from '../lib/fechas';
 
 interface Props {
@@ -92,7 +92,7 @@ const { ferias, eventos } = Astro.props;
                   </a>
                   <a
                     data-medir={`WhatsApp: compartir feria – ${f.nombreCorto}`}
-                    href={whatsappUrl(`${f.nombre} — ${f.rangoLargo}, ${f.lugar}. Flyers y programa: ${new URL(urlFeria(f.id), Astro.site)}`)}
+                    href={compartirWhatsappUrl(`${f.nombre} — ${f.rangoLargo}, ${f.lugar}. Flyers y programa: ${new URL(urlFeria(f.id), Astro.site)}`)}
                     target="_blank"
                     rel="noopener"
                     class="flex min-h-13 items-center justify-center gap-2 border-l-[length:var(--trazo)] border-ceniza px-5 font-display text-lg font-extrabold uppercase tracking-wide no-underline transition-colors hover:bg-ceniza hover:text-negro"

@@ -231,22 +231,5 @@ const enCinta = mezclar(eventos.filter((e) => !e.feriaId), ferias);
   );
   document.querySelectorAll('.calienta, .avivar').forEach((el) => vistos.observe(el));
 
-  // 6. Entradas sutiles al bajar: lo que entra junto aparece en cascada corta
-  if (document.documentElement.classList.contains('js-anima')) {
-    const revelar = new IntersectionObserver(
-      (entradas) => {
-        entradas
-          .filter((en) => en.isIntersecting)
-          .forEach((en, i) => {
-            const el = en.target as HTMLElement;
-            el.style.setProperty('--retraso', `${Math.min(i, 4) * 80}ms`);
-            el.classList.add('revelado');
-            el.addEventListener('transitionend', () => el.style.removeProperty('--retraso'), { once: true });
-            revelar.unobserve(el);
-          });
-      },
-      { rootMargin: '0px 0px -8% 0px' },
-    );
-    document.querySelectorAll('[data-revela]').forEach((el) => revelar.observe(el));
-  }
+  // 6. Las entradas sutiles al bajar ([data-revela]) viven en layouts/Base.astro para que funcionen en todas las páginas
 </script>

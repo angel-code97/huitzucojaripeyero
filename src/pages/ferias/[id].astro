@@ -7,7 +7,7 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Icono from '../../components/Icono.astro';
 import Fierro from '../../components/Fierro.astro';
-import { whatsappUrl } from '../../config';
+import { compartirWhatsappUrl } from '../../config';
 import { enriquecerFeria, eventosDeFeria } from '../../lib/fechas';
 import fotoGenerica from '../../assets/fotos/toro-reparando.jpg';
 
@@ -43,7 +43,7 @@ const imagenCompartir = vistaPrevia
   : undefined;
 
 const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.lugar)}`;
-const compartir = whatsappUrl(`${f.nombre} — ${f.rangoLargo}, ${f.lugar}. Flyers y programa: ${new URL(Astro.url.pathname, Astro.site)}`);
+const compartir = compartirWhatsappUrl(`${f.nombre} — ${f.rangoLargo}, ${f.lugar}. Flyers y programa: ${new URL(Astro.url.pathname, Astro.site)}`);
 ---
 <Base
   titulo={`${f.nombre} | Huitzuco Jaripeyero`}

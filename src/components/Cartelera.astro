@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import Flyer from './Flyer.astro';
 import toroReparando from '../assets/fotos/toro-reparando.jpg';
 import Icono from './Icono.astro';
-import { SITIO, whatsappUrl } from '../config';
+import { SITIO, compartirWhatsappUrl } from '../config';
 import { agruparPorMes, urlFeria, type Evento } from '../lib/fechas';
 
 interface Props {
@@ -71,7 +71,7 @@ const grupos = agruparPorMes(Astro.props.eventos);
                   </ul>
                   <a
                     data-medir={`WhatsApp: compartir jaripeo – ${e.titulo}`}
-                    href={whatsappUrl(`${e.titulo} — ${e.diaSemana} ${e.dia} de ${e.mes.toLowerCase()}, ${e.hora12}, ${e.lugar}. Visto en Huitzuco Jaripeyero.`)}
+                    href={compartirWhatsappUrl(`${e.titulo} — ${e.diaSemana} ${e.dia} de ${e.mes.toLowerCase()}, ${e.hora12}, ${e.lugar}. Visto en Huitzuco Jaripeyero: ${Astro.site}`)}
                     target="_blank"
                     rel="noopener"
                     class="mt-4 inline-flex min-h-11 w-fit items-center gap-2 font-display text-lg font-extrabold uppercase tracking-wide text-humo no-underline transition-colors hover:text-naranja"
