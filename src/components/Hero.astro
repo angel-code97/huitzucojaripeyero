@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import Flyer from './Flyer.astro';
 import toroCafe from '../assets/fotos/toro-cafe.jpg';
 import Icono from './Icono.astro';
-import { SITIO, VIDEOS_URL, compartirWhatsappUrl } from '../config';
+import { SITIO, compartirWhatsappUrl } from '../config';
 import { urlFeria, type Evento, type Feria, type Proximo } from '../lib/fechas';
 
 interface Props {
@@ -44,10 +44,6 @@ const unidades = [
         <a href="#jaripeos" data-medir="Hero: ver próximos jaripeos" class="btn btn-rojo">
           Ver próximos jaripeos
           <Icono nombre="flecha" class="size-5" />
-        </a>
-        <a href={VIDEOS_URL} target="_blank" rel="noopener" data-medir="Facebook: ver videos" class="btn btn-linea">
-          <Icono nombre="play" class="size-5" />
-          Ver videos
         </a>
       </div>
 

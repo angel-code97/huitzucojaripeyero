@@ -24,8 +24,6 @@ export const CREDITO = {
   url: 'https://kodexstudio.com.mx/',
 };
 
-export const VIDEOS_URL = `${SITIO.facebook}/videos`;
-
 // Abre el chat con nuestro número (para contactarnos)
 export const whatsappUrl = (texto: string) =>
   `https://wa.me/${SITIO.whatsapp}?text=${encodeURIComponent(texto)}`;
