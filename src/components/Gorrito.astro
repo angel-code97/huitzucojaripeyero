@@ -1,0 +1,13 @@
+---
+// Gorrito navideño para colgarle al fierro del logo en diciembre.
+interface Props {
+  class?: string;
+}
+const { class: clase = '' } = Astro.props;
+---
+<svg viewBox="0 0 44 40" class={clase} aria-hidden="true">
+  <path d="M7 30C9 18 15 7 27 5C34 4 39 9 38 16C33 12 27 14 25 20L33 30Z" fill="var(--color-rojo)" />
+  <path d="M27 5C34 4 39 9 38 16C35 14 32 13 29 14C31 10 30 7 27 5Z" fill="#a90808" />
+  <circle cx="38" cy="17" r="4.6" fill="var(--color-ceniza)" />
+  <rect x="3" y="27" width="34" height="9" rx="4.5" fill="var(--color-ceniza)" />
+</svg>

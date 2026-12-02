@@ -1,0 +1,57 @@
+---
+// Serie de foquitos colgando bajo la barra, como las que se ponen en los ranchos en diciembre.
+// Se dibuja más ancha que cualquier pantalla y se recorta a los lados, así los focos no se deforman.
+interface Props {
+  class?: string;
+}
+const { class: clase = '' } = Astro.props;
+const TRAMO = 120;
+const TRAMOS = 24;
+const ALTO = 4;
+const CAIDA = 36; // cuánto cuelga el cable entre dos ganchos
+const colores = ['rojo', 'pino', 'ambar', 'naranja'];
+const cable = Array.from({ length: TRAMOS }, (_, i) => `Q${i * TRAMO + TRAMO / 2} ${ALTO + CAIDA / 2} ${(i + 1) * TRAMO} ${ALTO}`).join(' ');
+const focos = Array.from({ length: TRAMOS }, (_, i) =>
+  [0.2, 0.5, 0.8].map((t, j) => ({
+    x: i * TRAMO + t * TRAMO,
+    y: ALTO + CAIDA * t * (1 - t),
+    color: colores[(i * 3 + j) % colores.length],
+    giro: (t - 0.5) * 24,
+    retraso: ((i * 3 + j) * 0.37) % 2.6,
+  })),
+).flat();
+---
+<div class:list={['guirnalda pointer-events-none h-11 sm:h-13', clase]} aria-hidden="true">
+  <svg viewBox={`0 0 ${TRAMO * TRAMOS} 48`} preserveAspectRatio="xMidYMin slice" class="block h-full w-full">
+    <defs>
+      {colores.map((c) => (
+        <radialGradient id={`brillo-${c}`}>
+          <stop offset="0" stop-color={`var(--color-${c})`} stop-opacity="0.75" />
+          <stop offset="1" stop-color={`var(--color-${c})`} stop-opacity="0" />
+        </radialGradient>
+      ))}
+    </defs>
+    <path d={`M0 ${ALTO} ${cable}`} fill="none" stroke="#5c5856" stroke-width="1.6" />
+    {focos.map((f) => (
+      <g transform={`rotate(${f.giro} ${f.x} ${f.y})`} style={`--retraso-foco:${f.retraso.toFixed(2)}s`}>
+        <circle class="foco-brillo" cx={f.x} cy={f.y + 16} r="13" fill={`url(#brillo-${f.color})`} />
+        <rect x={f.x - 2.6} y={f.y - 1} width="5.2" height="6" fill="#3d3a39" />
+        <path class="foco" d={`M${f.x - 3.8} ${f.y + 5}C${f.x - 5.4} ${f.y + 12} ${f.x - 3.4} ${f.y + 19} ${f.x} ${f.y + 24}C${f.x + 3.4} ${f.y + 19} ${f.x + 5.4} ${f.y + 12} ${f.x + 3.8} ${f.y + 5}Z`} fill={`var(--color-${f.color})`} />
+      </g>
+    ))}
+  </svg>
+</div>
+
+<style>
+  .foco,
+  .foco-brillo {
+    animation: foco-parpadea 2.6s ease-in-out var(--retraso-foco) infinite;
+  }
+  @keyframes foco-parpadea {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .foco, .foco-brillo { animation: none; }
+  }
+</style>

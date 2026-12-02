@@ -1,6 +1,7 @@
 ---
 import Fierro from './Fierro.astro';
 import Icono from './Icono.astro';
+import Nochebuena from './Nochebuena.astro';
 import { CREDITO, SITIO } from '../config';
 
 const redes = [
@@ -33,6 +34,11 @@ const anio = new Date().getFullYear();
       </div>
     </div>
 
+    <p class="solo-navidad mt-14 flex items-center gap-4 font-display text-[clamp(1.6rem,4vw,2.25rem)] font-black uppercase leading-[0.95]">
+      <Nochebuena hojas class="size-16 shrink-0 sm:size-20" />
+      <span>¡Feliz Navidad <span class="text-rojo">y próspero <span data-anio-nuevo>{anio + 1}</span></span> les desea {SITIO.nombre}!</span>
+    </p>
+
     <div class="mt-14 flex flex-col gap-4 border-t-[length:var(--trazo)] border-ceniza/15 pt-6 text-sm text-humo sm:flex-row sm:items-center sm:justify-between">
       <div class="space-y-1.5">
         <p>© {anio} {SITIO.nombre}. Jaripeo ranchero de Huitzuco, Guerrero, y la región.</p>
@@ -55,3 +61,10 @@ const anio = new Date().getFullYear();
     </div>
   </div>
 </footer>
+
+<script>
+  // Diciembre desea el año que viene; del 1 al 6 de enero, el que acaba de empezar
+  const hoy = new Date();
+  const anioNuevo = hoy.getMonth() === 11 ? hoy.getFullYear() + 1 : hoy.getFullYear();
+  document.querySelectorAll('[data-anio-nuevo]').forEach((el) => (el.textContent = String(anioNuevo)));
+</script>

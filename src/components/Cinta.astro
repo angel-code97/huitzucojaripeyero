@@ -1,5 +1,6 @@
 ---
 import Fierro from './Fierro.astro';
+import Nochebuena from './Nochebuena.astro';
 import type { Proximo } from '../lib/fechas';
 
 interface Props {
@@ -18,7 +19,8 @@ const relleno = items.length ? Array.from({ length: Math.ceil(6 / items.length) 
             <li class="flex items-center gap-5 px-5 py-3 font-display text-[1.9rem] font-black uppercase leading-none tracking-wide" data-fin={e.fin}>
               <span>{e.fecha}</span>
               <span class="text-ceniza">{e.detalle}</span>
-              <Fierro class="h-7 w-6 text-negro" />
+              <Fierro class="fuera-navidad h-7 w-6 text-negro" />
+              <Nochebuena tono="silueta" class="solo-navidad size-11 text-negro" />
             </li>
           ))}
         </ul>

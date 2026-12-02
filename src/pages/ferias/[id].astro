@@ -7,6 +7,7 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Icono from '../../components/Icono.astro';
 import Fierro from '../../components/Fierro.astro';
+import Guirnalda from '../../components/Guirnalda.astro';
 import { compartirWhatsappUrl } from '../../config';
 import { enriquecerFeria, eventosDeFeria } from '../../lib/fechas';
 import fotoGenerica from '../../assets/fotos/toro-reparando.jpg';
@@ -56,6 +57,7 @@ const compartir = compartirWhatsappUrl(`${f.nombre} — ${f.rangoLargo}, ${f.lug
       <div class="feria-foto pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[60%]" aria-hidden="true">
         <Image src={f.imagen ?? fotoGenerica} alt="" widths={[640, 1000, 1400]} sizes="(min-width: 1024px) 60vw, 100vw" class="h-full w-full object-cover object-[45%_38%]" loading="eager" />
       </div>
+      <Guirnalda class="solo-navidad relative z-10 -mb-3 sm:-mb-6" />
       <div class="relative mx-auto max-w-[84rem] px-4 pb-14 pt-8 sm:px-6 lg:px-10 lg:pb-20 lg:pt-12">
         <a href="/#ferias" class="inline-flex min-h-11 items-center gap-2 font-display text-lg font-extrabold uppercase tracking-wide text-humo no-underline hover:text-naranja">
           <Icono nombre="flecha" class="size-5 rotate-180" />

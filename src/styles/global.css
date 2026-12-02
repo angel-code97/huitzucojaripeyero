@@ -42,6 +42,9 @@
   --color-cuero: #111010;
   --color-humo: #a9a6a4; /* texto secundario sobre negro (≈8:1) */
   --color-brasa: #3a0d06; /* rojo apagado para superficies */
+  /* Solo para la temporada navideña: hojas de nochebuena y focos */
+  --color-pino: #2e8b3e;
+  --color-ambar: #ffc94a;
 
   --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   --font-sans: 'Archivo', system-ui, sans-serif;
@@ -240,3 +243,7 @@
   ::view-transition-old(cartelera),
   ::view-transition-new(cartelera) { animation: none; }
 }
+
+/* Temporada navideña (1 de diciembre al 6 de enero). Base.astro pone la clase .navidad en <html> según la fecha del visitante. */
+html:not(.navidad) .solo-navidad { display: none; }
+html.navidad .fuera-navidad { display: none; }
