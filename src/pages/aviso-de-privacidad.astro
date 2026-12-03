@@ -4,7 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITIO, whatsappUrl } from '../config';
 
-const actualizado = '27 de noviembre de 2026';
+const actualizado = '3 de diciembre de 2026';
 const contacto = whatsappUrl('Hola, tengo una solicitud sobre mis datos personales (aviso de privacidad).');
 ---
 <Base titulo={`Aviso de privacidad | ${SITIO.nombre}`} descripcion={`Cómo ${SITIO.nombre} usa la información de quienes visitan este sitio.`}>
@@ -60,10 +60,15 @@ const contacto = whatsappUrl('Hola, tengo una solicitud sobre mis datos personal
         de navegación privada o un bloqueador de rastreo. El sitio seguirá funcionando normalmente.
       </p>
 
-      <h2>Enlaces a otros sitios</h2>
+      <h2>Enlaces a otros sitios y videos de YouTube</h2>
       <p>
-        Este sitio tiene enlaces a Facebook, WhatsApp y Google Maps. Al abrirlos, se aplican los avisos de privacidad de esos
-        servicios, no este.
+        Este sitio tiene enlaces a Facebook, Instagram, YouTube, WhatsApp y Google Maps. Al abrirlos, se aplican los avisos de
+        privacidad de esos servicios, no este.
+      </p>
+      <p>
+        Las miniaturas de los videos de nuestro canal se cargan desde los servidores de imágenes de YouTube, que reciben datos
+        técnicos como tu dirección IP. El reproductor solo se carga cuando tocas un video, y usa el modo de privacidad mejorada
+        de YouTube. Al reproducirlo, YouTube (Google) puede usar cookies según su propio aviso de privacidad.
       </p>
 
       <h2>Tus derechos</h2>

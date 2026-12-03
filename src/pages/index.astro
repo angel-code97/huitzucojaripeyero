@@ -6,6 +6,7 @@ import Cinta from '../components/Cinta.astro';
 import Cartelera from '../components/Cartelera.astro';
 import Organizas from '../components/Organizas.astro';
 import Corral from '../components/Corral.astro';
+import Shorts from '../components/Shorts.astro';
 // Sección oculta por ahora: para mostrarla, quita el // de esta línea y de la de abajo.
 // import Flyers from '../components/Flyers.astro';
 import Footer from '../components/Footer.astro';
@@ -26,6 +27,7 @@ const enCinta = mezclar(eventos.filter((e) => !e.feriaId), ferias);
     <Ferias ferias={ferias} eventos={eventos} />
     <Cartelera eventos={eventos} />
     <Corral />
+    <Shorts />
     {/* Oculta por ahora: "Diseñamos tu flyer" */}
     {/* <Flyers /> */}
     <Organizas />

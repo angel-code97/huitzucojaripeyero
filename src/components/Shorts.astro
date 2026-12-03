@@ -1,0 +1,115 @@
+---
+import Icono from './Icono.astro';
+import { SITIO } from '../config';
+import { ultimosShorts, type Short } from '../lib/youtube';
+
+const CUANTOS = 6;
+// Al compilar se leen los más recientes; en el navegador se piden de nuevo a /api/shorts para mostrar los que se subieron después.
+const shorts = await ultimosShorts(CUANTOS);
+const lugares: (Short | undefined)[] = Array.from({ length: CUANTOS }, (_, i) => shorts[i]);
+---
+<section class="border-t-[length:var(--trazo)] border-ceniza/15" aria-labelledby="titulo-shorts" data-shorts hidden={shorts.length === 0}>
+  <div class="mx-auto max-w-[84rem] px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <h2 id="titulo-shorts" data-revela="titulo" class="text-[clamp(3.5rem,9vw,6rem)] font-black uppercase">Lo que se vivió <span class="text-rojo">en el ruedo</span></h2>
+        <p data-revela class="mt-4 max-w-[46ch] text-humo">Los shorts más recientes de nuestro canal de YouTube. Tócalos para verlos aquí mismo.</p>
+      </div>
+      <a href={`${SITIO.youtube}/shorts`} target="_blank" rel="noopener" data-medir="YouTube: ver más shorts" class="btn btn-linea w-fit lg:shrink-0">
+        <Icono nombre="youtube" class="size-5" />
+        Ver más en YouTube
+      </a>
+    </div>
+
+    <ul class="-mx-4 mt-12 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6 lg:gap-5">
+      {lugares.map((s) => (
+        <li data-short={s?.id} hidden={!s} class="w-[46%] shrink-0 snap-start sm:w-auto">
+          <div class="short relative aspect-[9/16] overflow-hidden border-[length:var(--trazo)] border-ceniza bg-cuero">
+            <button type="button" data-short-play data-medir="YouTube: reproducir short" class="group absolute inset-0 block w-full cursor-pointer" aria-label={`Reproducir: ${s?.titulo ?? ''}`}>
+              <img data-short-img src={s?.miniatura} alt="" loading="lazy" decoding="async" class="h-full w-full object-cover" />
+              <span class="absolute inset-0 bg-gradient-to-t from-negro/70 via-transparent to-transparent" aria-hidden="true"></span>
+              <span class="absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center border-[length:var(--trazo)] border-ceniza bg-rojo text-ceniza transition-colors group-hover:bg-naranja" aria-hidden="true">
+                <Icono nombre="play" class="size-6 translate-x-0.5" />
+              </span>
+            </button>
+          </div>
+          <p data-short-titulo class="mt-3 line-clamp-2 font-display text-lg font-extrabold uppercase leading-tight tracking-wide">{s?.titulo}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .short {
+    transition: border-color 0.4s var(--ease-hierro);
+  }
+  .short:hover {
+    border-color: var(--color-naranja);
+  }
+  .short img {
+    transition: transform 0.7s var(--ease-hierro);
+  }
+  .short:hover img {
+    transform: scale(1.03);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .short:hover img { transform: none; }
+  }
+</style>
+
+<script>
+  import type { Short } from '../lib/youtube';
+
+  const seccion = document.querySelector<HTMLElement>('[data-shorts]');
+  if (seccion) {
+    const lugares = [...seccion.querySelectorAll<HTMLLIElement>('li[data-short]')];
+
+    // Regresa la miniatura a los demás: solo se reproduce uno a la vez
+    const detenerOtros = (actual: HTMLLIElement) => {
+      lugares.forEach((li) => {
+        if (li === actual) return;
+        li.querySelector('iframe')?.remove();
+        li.querySelector<HTMLElement>('[data-short-play]')!.hidden = false;
+      });
+    };
+
+    seccion.addEventListener('click', (ev) => {
+      const boton = (ev.target as Element).closest<HTMLButtonElement>('[data-short-play]');
+      const li = boton?.closest<HTMLLIElement>('li[data-short]');
+      if (!boton || !li?.dataset.short) return;
+      detenerOtros(li);
+      const video = document.createElement('iframe');
+      // youtube-nocookie: YouTube no guarda cookies hasta que se reproduce
+      video.src = `https://www.youtube-nocookie.com/embed/${li.dataset.short}?autoplay=1&playsinline=1&rel=0`;
+      video.title = li.querySelector('[data-short-titulo]')?.textContent ?? 'Short de YouTube';
+      video.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      video.allowFullscreen = true;
+      video.className = 'absolute inset-0 h-full w-full';
+      boton.hidden = true;
+      boton.parentElement!.append(video);
+      video.focus();
+    });
+
+    // Pide los más recientes; si no hay respuesta (por ejemplo en desarrollo) se quedan los del día que se publicó el sitio
+    fetch('/api/shorts')
+      .then((r) => (r.ok ? r.json() : []))
+      .then((nuevos: Short[]) => {
+        if (!Array.isArray(nuevos) || !nuevos.length) return;
+        lugares.forEach((li, i) => {
+          const s = nuevos[i];
+          if (li.querySelector('iframe') && li.dataset.short === s?.id) return;
+          li.querySelector('iframe')?.remove();
+          li.querySelector<HTMLElement>('[data-short-play]')!.hidden = false;
+          li.hidden = !s;
+          if (!s) return;
+          li.dataset.short = s.id;
+          li.querySelector<HTMLImageElement>('[data-short-img]')!.src = s.miniatura;
+          li.querySelector('[data-short-titulo]')!.textContent = s.titulo;
+          li.querySelector('[data-short-play]')!.setAttribute('aria-label', `Reproducir: ${s.titulo}`);
+        });
+        seccion.hidden = false;
+      })
+      .catch(() => {});
+  }
+</script>
