@@ -1,6 +1,7 @@
 ---
-// Visor de flyers a pantalla completa, sin salir del sitio.
+// Visor de flyers (y fotos) a pantalla completa, sin salir del sitio.
 // Cualquier enlace con data-visor="<grupo>" se abre aquí; los del mismo grupo se recorren con flechas o deslizando.
+// data-visor-tipo="Foto" cambia la palabra "Flyer" del contador y los botones.
 import Icono from './Icono.astro';
 ---
 <dialog class="visor" aria-label="Flyer en grande">
@@ -88,7 +89,11 @@ import Icono from './Icono.astro';
       const a = grupo[actual];
       img.src = a.href;
       img.alt = a.dataset.visorAlt || a.querySelector('img:not([aria-hidden])')?.getAttribute('alt') || '';
-      cuenta.textContent = grupo.length > 1 ? `Flyer ${actual + 1} de ${grupo.length}` : 'Flyer';
+      const tipo = a.dataset.visorTipo || 'Flyer';
+      cuenta.textContent = grupo.length > 1 ? `${tipo} ${actual + 1} de ${grupo.length}` : tipo;
+      visor.setAttribute('aria-label', `${tipo} en grande`);
+      ant.setAttribute('aria-label', `${tipo} anterior`);
+      sig.setAttribute('aria-label', `${tipo} siguiente`);
     };
 
     document.addEventListener('click', (ev) => {

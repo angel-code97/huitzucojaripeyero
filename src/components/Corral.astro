@@ -1,43 +1,36 @@
 ---
 import { Image } from 'astro:assets';
-import Icono from './Icono.astro';
-import { SITIO } from '../config';
-import toroBlanco from '../assets/fotos/toro-blanco.jpg';
-import toroEstrella from '../assets/fotos/toro-estrella-nocturna.jpg';
-import toroPinto from '../assets/fotos/toro-pinto.jpg';
+import elDiablito from '../assets/fotos/ruedo-01-el-diablito.jpg';
+import conjuro from '../assets/fotos/ruedo-02-conjuro.jpg';
+import topochico from '../assets/fotos/ruedo-03-topochico.jpg';
 
+// La descripción (toro, jinete y plaza) va escrita dentro de cada foto; el alt la repite para quien no ve la imagen.
 const fotos = [
-  { src: toroBlanco, alt: 'Toro blanco de cuernos largos en el corral, con su bozal de reata' },
-  { src: toroEstrella, alt: 'Toro negro "Estrella Nocturna" asomado entre los tubos del corral' },
-  { src: toroPinto, alt: 'Toro blanco pinto con arete rojo en el corral' },
+  { src: elDiablito, alt: 'El toro El Diablito reparando con el jinete Morelitos de Huajintlán en la plaza de Pololcingo, Guerrero' },
+  { src: conjuro, alt: 'El toro Conjuro brincando con el jinete Llaverito de Tonalapa en la plaza de Pololcingo, Guerrero' },
+  { src: topochico, alt: 'El toro Topochico tumbando al jinete Orgullo de Guerrero en la plaza de Huitzuco, Guerrero' },
 ];
 ---
 <section class="border-t-[length:var(--trazo)] border-ceniza/15" aria-labelledby="titulo-corral">
   <div class="mx-auto max-w-[84rem] px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
-    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-      <div>
-        <h2 id="titulo-corral" data-revela="titulo" class="text-[clamp(3.5rem,9vw,6rem)] font-black uppercase">Antes de salir <span class="text-rojo">al ruedo</span></h2>
-        <p data-revela class="mt-4 max-w-[46ch] text-humo">Así esperan su salida los toros, antes de brindar espectáculo en cada jaripeo.</p>
-      </div>
-      <a href={SITIO.facebook} target="_blank" rel="noopener" data-medir="Facebook: ver más fotos" class="btn btn-linea w-fit lg:shrink-0">
-        <Icono nombre="facebook" class="size-5" />
-        Ver más fotos
-      </a>
+    <div>
+      <h2 id="titulo-corral" data-revela="titulo" class="text-[clamp(3.5rem,9vw,6rem)] font-black uppercase">Así se vive <span class="text-rojo">el jaripeo</span></h2>
+      <p data-revela class="mt-4 max-w-[46ch] text-humo">Toros, jinetes y plazas de la región en sus mejores montas.</p>
     </div>
 
     <ul class="-mx-4 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0">
       {fotos.map((f, i) => (
         <li data-revela class="foto w-[78%] shrink-0 snap-center sm:w-auto">
-          <div class="overflow-hidden border-[length:var(--trazo)] border-ceniza bg-cuero">
+          <a href={f.src.src} data-visor="ruedo" data-visor-tipo="Foto" data-medir="Fotos: ver en grande" class="block overflow-hidden border-[length:var(--trazo)] border-ceniza bg-cuero" aria-label={`Ver en grande: ${f.alt}`}>
             <Image
               src={f.src}
               alt={f.alt}
               widths={[360, 560, 840]}
               sizes="(min-width: 640px) 33vw, 78vw"
-              class="aspect-[3/4] w-full object-cover"
+              class="aspect-[2/3] w-full object-cover"
               loading="lazy"
             />
-          </div>
+          </a>
         </li>
       ))}
     </ul>
@@ -45,20 +38,17 @@ const fotos = [
 </section>
 
 <style>
+  /* El filtro ya viene en las fotos; aquí solo el acercamiento al pasar el mouse */
   .foto img {
-    filter: saturate(0.85) brightness(0.92);
-    transition:
-      transform 0.7s var(--ease-hierro),
-      filter 0.5s var(--ease-hierro);
+    transition: transform 0.7s var(--ease-hierro);
   }
   .foto:hover img {
-    transform: scale(1.04);
-    filter: saturate(1.05) brightness(1);
+    transform: scale(1.03);
   }
-  .foto > div {
+  .foto > a {
     transition: border-color 0.4s var(--ease-hierro);
   }
-  .foto:hover > div {
+  .foto:hover > a {
     border-color: var(--color-naranja);
   }
   @media (prefers-reduced-motion: reduce) {

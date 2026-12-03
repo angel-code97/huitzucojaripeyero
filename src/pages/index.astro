@@ -5,8 +5,8 @@ import Hero from '../components/Hero.astro';
 import Cinta from '../components/Cinta.astro';
 import Cartelera from '../components/Cartelera.astro';
 import Organizas from '../components/Organizas.astro';
-// Secciones ocultas por ahora: para mostrarlas, quita el // de estas dos líneas y de las de abajo.
-// import Corral from '../components/Corral.astro';
+import Corral from '../components/Corral.astro';
+// Sección oculta por ahora: para mostrarla, quita el // de esta línea y de la de abajo.
 // import Flyers from '../components/Flyers.astro';
 import Footer from '../components/Footer.astro';
 import Ferias from '../components/Ferias.astro';
@@ -25,8 +25,8 @@ const enCinta = mezclar(eventos.filter((e) => !e.feriaId), ferias);
     <Cinta items={enCinta} />
     <Ferias ferias={ferias} eventos={eventos} />
     <Cartelera eventos={eventos} />
-    {/* Ocultas por ahora: "Antes de salir al ruedo" (fotos de toros) y "Diseñamos tu flyer" */}
-    {/* <Corral /> */}
+    <Corral />
+    {/* Oculta por ahora: "Diseñamos tu flyer" */}
     {/* <Flyers /> */}
     <Organizas />
   </main>
